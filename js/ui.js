@@ -1,0 +1,796 @@
+/**
+ * SISTEMA DE GESTIÓN AGROPECUARIA
+ * Universidad de Ibagué
+ * ui.js - Módulo de Manipulación del DOM
+ */
+
+const UI = {
+    // Estado actual de la UI
+    state: {
+        productoSeleccionadoMaestro: null,
+        modoEdicion: false,
+        idEdicion: null,
+        tipoFormulario: null // 'producto' o 'cosecha'
+    },
+
+    // ==================== GESTIÓN DE SECCIONES ====================
+
+    /**
+     * Muestra una sección específica y oculta las demás
+     */
+    mostrarSeccion(seccionId) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        // Mostrar la sección seleccionada
+        const seccion = document.getElementById(`section-${seccionId}`);
+        if (seccion) {
+            seccion.classList.add('active');
+        }
+
+        // Actualizar tabs de navegación
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        const tabActivo = document.querySelector(`[data-section="${seccionId}"]`);
+        if (tabActivo) {
+            tabActivo.classList.add('active');
+        }
+
+        console.log(`[UI] Sección mostrada: ${seccionId}`);
+    },
+
+    // ==================== GESTIÓN DE FORMULARIOS ====================
+
+    /**
+     * Muestra un formulario (producto o cosecha)
+     */
+    mostrarFormulario(tipo, modo = 'crear', datos = null) {
+        const container = document.getElementById(`form-${tipo}-container`);
+        const titulo = document.getElementById(`form-${tipo}-title`);
+        const form = document.getElementById(`form-${tipo}`);
+
+        if (!container || !form) {
+            console.error(`[UI] Formulario ${tipo} no encontrado`);
+            return;
+        }
+
+        // Limpiar formulario
+        form.reset();
+
+        // Configurar título según modo
+        if (modo === 'crear') {
+            titulo.textContent = tipo === 'producto' ? 'Crear Nuevo Producto' : 'Crear Nueva Cosecha';
+            this.state.modoEdicion = false;
+            this.state.idEdicion = null;
+        } else {
+            titulo.textContent = tipo === 'producto' ? 'Editar Producto' : 'Editar Cosecha';
+            this.state.modoEdicion = true;
+            this.state.idEdicion = datos?.id || null;
+
+            // Llenar formulario con datos
+            if (datos) {
+                this.llenarFormulario(tipo, datos);
+            }
+        }
+
+        this.state.tipoFormulario = tipo;
+        container.classList.remove('hidden');
+
+        // Scroll al formulario
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log(`[UI] Formulario ${tipo} mostrado en modo ${modo}`);
+    },
+
+    /**
+     * Oculta un formulario
+     */
+    ocultarFormulario(tipo) {
+        const container = document.getElementById(`form-${tipo}-container`);
+        const form = document.getElementById(`form-${tipo}`);
+
+        if (container && form) {
+            container.classList.add('hidden');
+            form.reset();
+            this.state.modoEdicion = false;
+            this.state.idEdicion = null;
+            this.state.tipoFormulario = null;
+        }
+
+        console.log(`[UI] Formulario ${tipo} ocultado`);
+    },
+
+    /**
+     * Llena un formulario con datos
+     */
+    llenarFormulario(tipo, datos) {
+        if (tipo === 'producto') {
+            document.getElementById('producto-id').value = datos.id || '';
+            document.getElementById('producto-nombre').value = datos.nombre || '';
+            document.getElementById('producto-tipo').value = datos.tipoCultivo || '';
+            document.getElementById('producto-hectareas').value = datos.hectareasCultivadas || '';
+            document.getElementById('producto-cantidad').value = datos.cantidadProducida || '';
+            document.getElementById('producto-precio').value = datos.precioVenta || '';
+            document.getElementById('producto-costo').value = datos.costoProduccion || '';
+            document.getElementById('producto-temporada').value = datos.temporada || '';
+            document.getElementById('producto-suelo').value = datos.tipoSuelo || '';
+            document.getElementById('producto-finca').value = datos.codigoFinca || '';
+        } else if (tipo === 'cosecha') {
+            document.getElementById('cosecha-id').value = datos.id || '';
+            document.getElementById('cosecha-producto').value = datos.productoId || '';
+            
+            // Formatear fecha para input datetime-local
+            if (datos.fechaCosecha) {
+                const fecha = new Date(datos.fechaCosecha);
+                const fechaLocal = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+                document.getElementById('cosecha-fecha').value = fechaLocal.toISOString().slice(0, 16);
+            }
+            
+            document.getElementById('cosecha-cantidad').value = datos.cantidadRecolectada || '';
+            document.getElementById('cosecha-calidad').value = datos.calidadProducto || '';
+            document.getElementById('cosecha-estado').value = datos.estadoCosecha || '';
+            document.getElementById('cosecha-trabajadores').value = datos.numeroTrabajadores || '';
+            document.getElementById('cosecha-costo').value = datos.costoManoObra || '';
+            document.getElementById('cosecha-clima').value = datos.condicionesClimaticas || '';
+            document.getElementById('cosecha-observaciones').value = datos.observaciones || '';
+        }
+    },
+
+    /**
+     * Obtiene los datos de un formulario
+     */
+    obtenerDatosFormulario(tipo) {
+        if (tipo === 'producto') {
+            return {
+                id: document.getElementById('producto-id').value || null,
+                nombre: document.getElementById('producto-nombre').value,
+                tipoCultivo: document.getElementById('producto-tipo').value,
+                hectareasCultivadas: parseFloat(document.getElementById('producto-hectareas').value),
+                cantidadProducida: parseInt(document.getElementById('producto-cantidad').value),
+                precioVenta: parseFloat(document.getElementById('producto-precio').value),
+                costoProduccion: parseFloat(document.getElementById('producto-costo').value),
+                temporada: document.getElementById('producto-temporada').value,
+                tipoSuelo: document.getElementById('producto-suelo').value,
+                codigoFinca: document.getElementById('producto-finca').value
+            };
+        } else if (tipo === 'cosecha') {
+            return {
+                id: document.getElementById('cosecha-id').value || null,
+                productoId: document.getElementById('cosecha-producto').value,
+                fechaCosecha: document.getElementById('cosecha-fecha').value,
+                cantidadRecolectada: parseInt(document.getElementById('cosecha-cantidad').value),
+                calidadProducto: document.getElementById('cosecha-calidad').value,
+                estadoCosecha: document.getElementById('cosecha-estado').value || 'Pendiente',
+                numeroTrabajadores: parseInt(document.getElementById('cosecha-trabajadores').value) || null,
+                costoManoObra: parseFloat(document.getElementById('cosecha-costo').value) || null,
+                condicionesClimaticas: document.getElementById('cosecha-clima').value,
+                observaciones: document.getElementById('cosecha-observaciones').value
+            };
+        }
+
+        return null;
+    },
+
+    // ==================== RENDERIZADO DE TABLAS ====================
+
+    /**
+     * Renderiza la tabla de productos
+     */
+    renderizarTablaProductos(productos) {
+        const tbody = document.getElementById('tabla-productos-body');
+        const contador = document.getElementById('productos-contador');
+
+        if (!tbody) {
+            console.error('[UI] Tabla de productos no encontrada');
+            return;
+        }
+
+        // Actualizar contador
+        if (contador) {
+            contador.textContent = `${productos.length} producto${productos.length !== 1 ? 's' : ''}`;
+        }
+
+        // Limpiar tabla
+        tbody.innerHTML = '';
+
+        if (productos.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center">No hay productos registrados</td>
+                </tr>
+            `;
+            return;
+        }
+
+        // Renderizar filas
+        productos.forEach(producto => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${producto.id}</td>
+                <td><strong>${producto.nombre}</strong></td>
+                <td>${producto.tipoCultivo}</td>
+                <td>${API.formatearNumero(producto.hectareasCultivadas, 2)} ha</td>
+                <td>${API.formatearNumero(producto.cantidadProducida)} kg</td>
+                <td>${API.formatearMoneda(producto.precioVenta)}</td>
+                <td>
+                    <button class="btn btn-info btn-sm" onclick="APP.verCosechasProducto('${producto.id}')">
+                        Ver Cosechas
+                    </button>
+                    <button class="btn btn-warning btn-sm" onclick="APP.editarProducto('${producto.id}')">
+                        Editar
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="APP.eliminarProducto('${producto.id}')">
+                        Eliminar
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        console.log(`[UI] Tabla de productos renderizada: ${productos.length} registros`);
+    },
+
+    /**
+     * Renderiza la tabla de cosechas
+     */
+    renderizarTablaCosechas(cosechas) {
+        const tbody = document.getElementById('tabla-cosechas-body');
+        const contador = document.getElementById('cosechas-contador');
+
+        if (!tbody) {
+            console.error('[UI] Tabla de cosechas no encontrada');
+            return;
+        }
+
+        // Actualizar contador
+        if (contador) {
+            contador.textContent = `${cosechas.length} cosecha${cosechas.length !== 1 ? 's' : ''}`;
+        }
+
+        // Limpiar tabla
+        tbody.innerHTML = '';
+
+        if (cosechas.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center">No hay cosechas registradas</td>
+                </tr>
+            `;
+            return;
+        }
+
+        // Renderizar filas
+        cosechas.forEach(cosecha => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${cosecha.id}</td>
+                <td>${API.formatearFechaDesdeAPI(cosecha.fechaCosecha)}</td>
+                <td>${cosecha.productoId}</td>
+                <td>${API.formatearNumero(cosecha.cantidadRecolectada)} kg</td>
+                <td><span class="badge">${cosecha.calidadProducto}</span></td>
+                <td>${cosecha.numeroTrabajadores || 'N/A'}</td>
+                <td>
+                    <button class="btn btn-info btn-sm" onclick="APP.verDetalleCosecha('${cosecha.id}')">
+                        Ver
+                    </button>
+                    <button class="btn btn-warning btn-sm" onclick="APP.editarCosecha('${cosecha.id}')">
+                        Editar
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="APP.eliminarCosecha('${cosecha.id}')">
+                        Eliminar
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        console.log(`[UI] Tabla de cosechas renderizada: ${cosechas.length} registros`);
+    },
+
+    // ==================== MAESTRO-DETALLE ====================
+
+    /**
+     * Renderiza la lista de productos en el panel maestro
+     */
+    renderizarListaProductosMaestro(productos) {
+        const lista = document.getElementById('lista-productos-maestro');
+
+        if (!lista) {
+            console.error('[UI] Lista de productos maestro no encontrada');
+            return;
+        }
+
+        lista.innerHTML = '';
+
+        if (productos.length === 0) {
+            lista.innerHTML = '<p class="text-center">No hay productos registrados</p>';
+            return;
+        }
+
+        productos.forEach(producto => {
+            const div = document.createElement('div');
+            div.className = 'producto-item';
+            div.dataset.productoId = producto.id;
+            div.innerHTML = `
+                <h4>${producto.nombre}</h4>
+                <p><strong>ID:</strong> ${producto.id}</p>
+                <p><strong>Tipo:</strong> ${producto.tipoCultivo}</p>
+                <p><strong>Hectáreas:</strong> ${API.formatearNumero(producto.hectareasCultivadas, 2)} ha</p>
+            `;
+
+            div.addEventListener('click', () => {
+                this.seleccionarProductoMaestro(producto.id);
+            });
+
+            lista.appendChild(div);
+        });
+
+        console.log(`[UI] Lista maestro renderizada: ${productos.length} productos`);
+    },
+
+    /**
+     * Selecciona un producto en el panel maestro
+     */
+    async seleccionarProductoMaestro(productoId) {
+        // Actualizar estado
+        this.state.productoSeleccionadoMaestro = productoId;
+
+        // Actualizar UI
+        document.querySelectorAll('.producto-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+
+        const itemSeleccionado = document.querySelector(`[data-producto-id="${productoId}"]`);
+        if (itemSeleccionado) {
+            itemSeleccionado.classList.add('selected');
+        }
+
+        // Ocultar estado vacío y mostrar detalle
+        document.getElementById('detalle-vacio').classList.add('hidden');
+        document.getElementById('detalle-producto').classList.remove('hidden');
+
+        // Cargar detalles del producto
+        try {
+            this.mostrarLoading();
+
+            const producto = await API.obtenerProductoPorId(productoId);
+            this.mostrarDetalleProducto(producto);
+
+            const cosechas = await API.obtenerCosechasDeProducto(productoId);
+            this.mostrarCosechasDelProducto(cosechas);
+
+            const estadisticas = await API.obtenerEstadisticasProducto(productoId);
+            this.mostrarEstadisticasProducto(estadisticas);
+
+            this.ocultarLoading();
+        } catch (error) {
+            this.ocultarLoading();
+            this.mostrarToast('Error al cargar detalles del producto', 'error');
+            console.error('[UI] Error al seleccionar producto:', error);
+        }
+    },
+
+    /**
+     * Muestra el detalle de un producto
+     */
+    mostrarDetalleProducto(producto) {
+        const container = document.getElementById('info-producto-detalle');
+
+        if (!container) {
+            console.error('[UI] Contenedor de detalle de producto no encontrado');
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="info-item">
+                <label>ID</label>
+                <div class="value">${producto.id}</div>
+            </div>
+            <div class="info-item">
+                <label>Nombre</label>
+                <div class="value">${producto.nombre}</div>
+            </div>
+            <div class="info-item">
+                <label>Tipo de Cultivo</label>
+                <div class="value">${producto.tipoCultivo}</div>
+            </div>
+            <div class="info-item">
+                <label>Hectáreas</label>
+                <div class="value">${API.formatearNumero(producto.hectareasCultivadas, 2)} ha</div>
+            </div>
+            <div class="info-item">
+                <label>Cantidad Producida</label>
+                <div class="value">${API.formatearNumero(producto.cantidadProducida)} kg</div>
+            </div>
+            <div class="info-item">
+                <label>Precio de Venta</label>
+                <div class="value">${API.formatearMoneda(producto.precioVenta)}</div>
+            </div>
+            <div class="info-item">
+                <label>Costo de Producción</label>
+                <div class="value">${API.formatearMoneda(producto.costoProduccion)}</div>
+            </div>
+            <div class="info-item">
+                <label>Temporada</label>
+                <div class="value">${producto.temporada || 'N/A'}</div>
+            </div>
+        `;
+    },
+
+    /**
+     * Muestra las cosechas de un producto en la vista maestro-detalle
+     */
+    mostrarCosechasDelProducto(cosechas) {
+        const tbody = document.getElementById('tabla-cosechas-producto');
+
+        if (!tbody) {
+            console.error('[UI] Tabla de cosechas del producto no encontrada');
+            return;
+        }
+
+        tbody.innerHTML = '';
+
+        if (cosechas.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center">No hay cosechas registradas para este producto</td>
+                </tr>
+            `;
+            return;
+        }
+
+        cosechas.forEach(cosecha => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${cosecha.id}</td>
+                <td>${API.formatearFechaDesdeAPI(cosecha.fechaCosecha)}</td>
+                <td>${API.formatearNumero(cosecha.cantidadRecolectada)} kg</td>
+                <td><span class="badge">${cosecha.calidadProducto}</span></td>
+                <td>${cosecha.estadoCosecha}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm" onclick="APP.editarCosechaDeProducto('${this.state.productoSeleccionadoMaestro}', '${cosecha.id}')">
+                        Editar
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="APP.eliminarCosechaDeProducto('${this.state.productoSeleccionadoMaestro}', '${cosecha.id}')">
+                        Eliminar
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    },
+
+    /**
+     * Muestra estadísticas de un producto
+     */
+    mostrarEstadisticasProducto(estadisticas) {
+        const container = document.getElementById('estadisticas-producto');
+
+        if (!container) {
+            console.error('[UI] Contenedor de estadísticas no encontrado');
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="stat-item">
+                <div class="label">Total Cosechas</div>
+                <div class="value">${estadisticas.totalCosechas || 0}</div>
+            </div>
+            <div class="stat-item">
+                <div class="label">Total Recolectado</div>
+                <div class="value">${API.formatearNumero(estadisticas.cantidadTotalRecolectada || 0)} kg</div>
+            </div>
+            <div class="stat-item">
+                <div class="label">Promedio por Cosecha</div>
+                <div class="value">${API.formatearNumero(estadisticas.promedioRecoleccion || 0, 2)} kg</div>
+            </div>
+            <div class="stat-item">
+                <div class="label">Costo Total Mano de Obra</div>
+                <div class="value">${API.formatearMoneda(estadisticas.costoTotalManoObra || 0)}</div>
+            </div>
+        `;
+    },
+
+    // ==================== ESTADÍSTICAS GENERALES ====================
+
+    /**
+     * Actualiza las estadísticas generales del sistema
+     */
+    async actualizarEstadisticasGenerales() {
+        try {
+            this.mostrarLoading();
+
+            const productos = await API.obtenerProductos();
+            const cosechas = await API.obtenerCosechas();
+
+            // Total productos
+            document.getElementById('stat-total-productos').textContent = productos.length;
+
+            // Total cosechas
+            document.getElementById('stat-total-cosechas').textContent = cosechas.length;
+
+            // Total kg recolectados
+            const totalKg = cosechas.reduce((sum, c) => sum + (c.cantidadRecolectada || 0), 0);
+            document.getElementById('stat-total-kg').textContent = API.formatearNumero(totalKg);
+
+            // Producto con más cosechas
+            const cosechasPorProducto = {};
+            cosechas.forEach(c => {
+                cosechasPorProducto[c.productoId] = (cosechasPorProducto[c.productoId] || 0) + 1;
+            });
+
+            let maxCosechas = 0;
+            let productoTop = '-';
+            for (const [productoId, cantidad] of Object.entries(cosechasPorProducto)) {
+                if (cantidad > maxCosechas) {
+                    maxCosechas = cantidad;
+                    const producto = productos.find(p => p.id === productoId);
+                    productoTop = producto ? producto.nombre : productoId;
+                }
+            }
+            document.getElementById('stat-producto-top').textContent = productoTop;
+
+            // Información del servidor
+            const infoServidor = document.getElementById('info-servidor');
+            if (infoServidor) {
+                infoServidor.innerHTML = `
+                    <div class="server-info-item">
+                        <strong>Servidor</strong>
+                        <div>API REST Agropecuario</div>
+                    </div>
+                    <div class="server-info-item">
+                        <strong>URL</strong>
+                        <div>${CONFIG.API_BASE_URL}</div>
+                    </div>
+                    <div class="server-info-item">
+                        <strong>Versión</strong>
+                        <div>${CONFIG.VERSION}</div>
+                    </div>
+                    <div class="server-info-item">
+                        <strong>Estado</strong>
+                        <div style="color: var(--color-success);">Conectado</div>
+                    </div>
+                `;
+            }
+
+            this.ocultarLoading();
+        } catch (error) {
+            this.ocultarLoading();
+            this.mostrarToast('Error al cargar estadísticas', 'error');
+            console.error('[UI] Error al actualizar estadísticas:', error);
+        }
+    },
+
+    // ==================== SELECTS DINÁMICOS ====================
+
+    /**
+     * Carga las opciones de los selects
+     */
+    cargarOpcionesSelects() {
+        // Tipos de cultivo
+        const selectTipoProducto = document.getElementById('producto-tipo');
+        const selectTipoFiltro = document.getElementById('select-tipo-producto');
+        
+        if (selectTipoProducto) {
+            CONFIG.TIPOS_CULTIVO.forEach(tipo => {
+                const option = document.createElement('option');
+                option.value = tipo;
+                option.textContent = tipo;
+                selectTipoProducto.appendChild(option);
+            });
+        }
+
+        if (selectTipoFiltro) {
+            CONFIG.TIPOS_CULTIVO.forEach(tipo => {
+                const option = document.createElement('option');
+                option.value = tipo;
+                option.textContent = tipo;
+                selectTipoFiltro.appendChild(option);
+            });
+        }
+
+        // Temporadas
+        const selectTemporada = document.getElementById('producto-temporada');
+        if (selectTemporada) {
+            CONFIG.TEMPORADAS.forEach(temporada => {
+                const option = document.createElement('option');
+                option.value = temporada;
+                option.textContent = temporada;
+                selectTemporada.appendChild(option);
+            });
+        }
+
+        // Tipos de suelo
+        const selectSuelo = document.getElementById('producto-suelo');
+        if (selectSuelo) {
+            CONFIG.TIPOS_SUELO.forEach(suelo => {
+                const option = document.createElement('option');
+                option.value = suelo;
+                option.textContent = suelo;
+                selectSuelo.appendChild(option);
+            });
+        }
+
+        // Calidades
+        const selectCalidad = document.getElementById('cosecha-calidad');
+        const selectCalidadFiltro = document.getElementById('select-calidad-cosecha');
+        
+        if (selectCalidad) {
+            CONFIG.CALIDADES.forEach(calidad => {
+                const option = document.createElement('option');
+                option.value = calidad;
+                option.textContent = calidad;
+                selectCalidad.appendChild(option);
+            });
+        }
+
+        if (selectCalidadFiltro) {
+            CONFIG.CALIDADES.forEach(calidad => {
+                const option = document.createElement('option');
+                option.value = calidad;
+                option.textContent = calidad;
+                selectCalidadFiltro.appendChild(option);
+            });
+        }
+
+        // Estados de cosecha
+        const selectEstado = document.getElementById('cosecha-estado');
+        if (selectEstado) {
+            CONFIG.ESTADOS_COSECHA.forEach(estado => {
+                const option = document.createElement('option');
+                option.value = estado;
+                option.textContent = estado;
+                selectEstado.appendChild(option);
+            });
+        }
+
+        // Condiciones climáticas
+        const selectClima = document.getElementById('cosecha-clima');
+        if (selectClima) {
+            CONFIG.CONDICIONES_CLIMATICAS.forEach(clima => {
+                const option = document.createElement('option');
+                option.value = clima;
+                option.textContent = clima;
+                selectClima.appendChild(option);
+            });
+        }
+
+        console.log('[UI] Opciones de selects cargadas');
+    },
+
+    /**
+     * Carga productos en el select de cosechas
+     */
+    async cargarProductosEnSelect() {
+        const select = document.getElementById('cosecha-producto');
+        
+        if (!select) return;
+
+        try {
+            const productos = await API.obtenerProductos();
+            
+            // Limpiar opciones existentes excepto la primera
+            select.innerHTML = '<option value="">Seleccionar producto...</option>';
+            
+            productos.forEach(producto => {
+                const option = document.createElement('option');
+                option.value = producto.id;
+                option.textContent = `${producto.id} - ${producto.nombre}`;
+                select.appendChild(option);
+            });
+
+            console.log('[UI] Productos cargados en select');
+        } catch (error) {
+            console.error('[UI] Error al cargar productos en select:', error);
+        }
+    },
+
+    // ==================== MODALES Y NOTIFICACIONES ====================
+
+    /**
+     * Muestra el modal de loading
+     */
+    mostrarLoading() {
+        const modal = document.getElementById('modal-loading');
+        if (modal) {
+            modal.classList.add('show');
+        }
+    },
+
+    /**
+     * Oculta el modal de loading
+     */
+    ocultarLoading() {
+        const modal = document.getElementById('modal-loading');
+        if (modal) {
+            modal.classList.remove('show');
+        }
+    },
+
+    /**
+     * Muestra un modal de confirmación
+     */
+    mostrarConfirmacion(mensaje, callback) {
+        const modal = document.getElementById('modal-confirmacion');
+        const mensajeElement = document.getElementById('modal-mensaje');
+        const btnConfirmar = document.getElementById('modal-confirmar');
+        const btnCancelar = document.getElementById('modal-cancelar');
+        const btnClose = document.getElementById('modal-close');
+
+        if (!modal) return;
+
+        mensajeElement.textContent = mensaje;
+        modal.classList.add('show');
+
+        // Remover listeners anteriores
+        const nuevoConfirmar = btnConfirmar.cloneNode(true);
+        btnConfirmar.parentNode.replaceChild(nuevoConfirmar, btnConfirmar);
+
+        const nuevoCancelar = btnCancelar.cloneNode(true);
+        btnCancelar.parentNode.replaceChild(nuevoCancelar, btnCancelar);
+
+        const nuevoClose = btnClose.cloneNode(true);
+        btnClose.parentNode.replaceChild(nuevoClose, btnClose);
+
+        // Agregar nuevos listeners
+        nuevoConfirmar.addEventListener('click', () => {
+            modal.classList.remove('show');
+            if (callback) callback(true);
+        });
+
+        nuevoCancelar.addEventListener('click', () => {
+            modal.classList.remove('show');
+            if (callback) callback(false);
+        });
+
+        nuevoClose.addEventListener('click', () => {
+            modal.classList.remove('show');
+            if (callback) callback(false);
+        });
+
+        // Cerrar al hacer click fuera del modal
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+                if (callback) callback(false);
+            }
+        });
+    },
+
+    /**
+     * Muestra una notificación toast
+     */
+    mostrarToast(mensaje, tipo = 'info') {
+        const container = document.getElementById('toast-container');
+        
+        if (!container) {
+            console.error('[UI] Contenedor de toast no encontrado');
+            return;
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${tipo}`;
+        toast.innerHTML = `
+            <div>${mensaje}</div>
+        `;
+
+        container.appendChild(toast);
+
+        // Remover después de 3 segundos
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => {
+                container.removeChild(toast);
+            }, 300);
+        }, CONFIG.DELAYS.TOAST_DURATION);
+
+        console.log(`[UI] Toast mostrado: ${tipo} - ${mensaje}`);
+    }
+};
+
+// Log de inicialización
+console.log('[UI] Módulo de UI cargado');
