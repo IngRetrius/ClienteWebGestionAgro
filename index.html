@@ -8,7 +8,7 @@
     <title>Sistema Agropecuario - Cliente Web</title>
     
     <!-- CSS -->
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
     <!-- ========== HEADER ========== -->
@@ -72,26 +72,24 @@
                     </div>
                 </div>
 
-                <!-- Formulario Crear/Editar Producto -->
-                <div id="form-producto-container" class="card hidden">
+                <!-- Formulario CREAR Producto -->
+                <div id="form-crear-producto-container" class="card hidden">
                     <div class="card-header">
-                        <h3 id="form-producto-title">Crear Nuevo Producto</h3>
-                        <button class="btn-close" id="btn-cerrar-form-producto">&times;</button>
+                        <h3>Crear Nuevo Producto</h3>
+                        <button class="btn-close" id="btn-cerrar-crear-producto">&times;</button>
                     </div>
                     <div class="card-body">
-                        <form id="form-producto">
-                            <input type="hidden" id="producto-id">
-                            
+                        <form id="form-crear-producto">
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="producto-nombre">Nombre del Producto <span class="required">*</span></label>
-                                    <input type="text" id="producto-nombre" class="form-control" required 
+                                    <label for="crear-producto-nombre">Nombre del Producto <span class="required">*</span></label>
+                                    <input type="text" id="crear-producto-nombre" class="form-control" required
                                            placeholder="Ej: Café Arábica Premium">
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="producto-tipo">Tipo de Cultivo <span class="required">*</span></label>
-                                    <select id="producto-tipo" class="form-control" required>
+                                    <label for="crear-producto-tipo">Tipo de Cultivo <span class="required">*</span></label>
+                                    <select id="crear-producto-tipo" class="form-control" required>
                                         <option value="">Seleccionar...</option>
                                     </select>
                                 </div>
@@ -99,62 +97,149 @@
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="producto-hectareas">Hectáreas Cultivadas <span class="required">*</span></label>
-                                    <input type="number" id="producto-hectareas" class="form-control" 
+                                    <label for="crear-producto-hectareas">Hectáreas Cultivadas <span class="required">*</span></label>
+                                    <input type="number" id="crear-producto-hectareas" class="form-control"
                                            min="0.1" step="0.1" required placeholder="Ej: 5.5">
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="producto-cantidad">Cantidad Producida (kg) <span class="required">*</span></label>
-                                    <input type="number" id="producto-cantidad" class="form-control" 
+                                    <label for="crear-producto-cantidad">Cantidad Producida (kg) <span class="required">*</span></label>
+                                    <input type="number" id="crear-producto-cantidad" class="form-control"
                                            min="1" step="1" required placeholder="Ej: 9500">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="producto-precio">Precio de Venta ($) <span class="required">*</span></label>
-                                    <input type="number" id="producto-precio" class="form-control" 
+                                    <label for="crear-producto-precio">Precio de Venta ($) <span class="required">*</span></label>
+                                    <input type="number" id="crear-producto-precio" class="form-control"
                                            min="100" step="100" required placeholder="Ej: 8500">
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="producto-costo">Costo de Producción ($) <span class="required">*</span></label>
-                                    <input type="number" id="producto-costo" class="form-control" 
+                                    <label for="crear-producto-costo">Costo de Producción ($) <span class="required">*</span></label>
+                                    <input type="number" id="crear-producto-costo" class="form-control"
                                            min="100" step="100" required placeholder="Ej: 2800000">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="producto-temporada">Temporada</label>
-                                    <select id="producto-temporada" class="form-control">
+                                    <label for="crear-producto-temporada">Temporada</label>
+                                    <select id="crear-producto-temporada" class="form-control">
                                         <option value="">Seleccionar...</option>
                                     </select>
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="producto-suelo">Tipo de Suelo</label>
-                                    <select id="producto-suelo" class="form-control">
+                                    <label for="crear-producto-suelo">Tipo de Suelo</label>
+                                    <select id="crear-producto-suelo" class="form-control">
                                         <option value="">Seleccionar...</option>
                                     </select>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="producto-finca">Código de Finca</label>
-                                <input type="text" id="producto-finca" class="form-control" 
+                                <label for="crear-producto-finca">Código de Finca</label>
+                                <input type="text" id="crear-producto-finca" class="form-control"
                                        placeholder="Ej: F001">
                             </div>
 
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-success" id="btn-submit-producto">
-                                    Guardar
+                                <button type="submit" class="btn btn-success">
+                                    Crear Producto
                                 </button>
-                                <button type="button" class="btn btn-secondary" id="btn-limpiar-form-producto">
+                                <button type="button" class="btn btn-secondary" id="btn-limpiar-crear-producto">
                                     Limpiar
                                 </button>
-                                <button type="button" class="btn btn-danger" id="btn-cancelar-form-producto">
+                                <button type="button" class="btn btn-danger" id="btn-cancelar-crear-producto">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Formulario EDITAR Producto -->
+                <div id="form-editar-producto-container" class="card hidden">
+                    <div class="card-header">
+                        <h3>Editar Producto</h3>
+                        <button class="btn-close" id="btn-cerrar-editar-producto">&times;</button>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-editar-producto">
+                            <input type="hidden" id="editar-producto-id">
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-producto-nombre">Nombre del Producto <span class="required">*</span></label>
+                                    <input type="text" id="editar-producto-nombre" class="form-control" required
+                                           placeholder="Ej: Café Arábica Premium">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-producto-tipo">Tipo de Cultivo <span class="required">*</span></label>
+                                    <select id="editar-producto-tipo" class="form-control" required>
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-producto-hectareas">Hectáreas Cultivadas <span class="required">*</span></label>
+                                    <input type="number" id="editar-producto-hectareas" class="form-control"
+                                           min="0.1" step="0.1" required placeholder="Ej: 5.5">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-producto-cantidad">Cantidad Producida (kg) <span class="required">*</span></label>
+                                    <input type="number" id="editar-producto-cantidad" class="form-control"
+                                           min="1" step="1" required placeholder="Ej: 9500">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-producto-precio">Precio de Venta ($) <span class="required">*</span></label>
+                                    <input type="number" id="editar-producto-precio" class="form-control"
+                                           min="100" step="100" required placeholder="Ej: 8500">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-producto-costo">Costo de Producción ($) <span class="required">*</span></label>
+                                    <input type="number" id="editar-producto-costo" class="form-control"
+                                           min="100" step="100" required placeholder="Ej: 2800000">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-producto-temporada">Temporada</label>
+                                    <select id="editar-producto-temporada" class="form-control">
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-producto-suelo">Tipo de Suelo</label>
+                                    <select id="editar-producto-suelo" class="form-control">
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editar-producto-finca">Código de Finca</label>
+                                <input type="text" id="editar-producto-finca" class="form-control"
+                                       placeholder="Ej: F001">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">
+                                    Actualizar Producto
+                                </button>
+                                <button type="button" class="btn btn-danger" id="btn-cancelar-editar-producto">
                                     Cancelar
                                 </button>
                             </div>
@@ -224,47 +309,45 @@
                     </div>
                 </div>
 
-                <!-- Formulario Crear/Editar Cosecha -->
-                <div id="form-cosecha-container" class="card hidden">
+                <!-- Formulario CREAR Cosecha -->
+                <div id="form-crear-cosecha-container" class="card hidden">
                     <div class="card-header">
-                        <h3 id="form-cosecha-title">Crear Nueva Cosecha</h3>
-                        <button class="btn-close" id="btn-cerrar-form-cosecha">&times;</button>
+                        <h3>Crear Nueva Cosecha</h3>
+                        <button class="btn-close" id="btn-cerrar-crear-cosecha">&times;</button>
                     </div>
                     <div class="card-body">
-                        <form id="form-cosecha">
-                            <input type="hidden" id="cosecha-id">
-                            
+                        <form id="form-crear-cosecha">
                             <div class="form-group">
-                                <label for="cosecha-producto">Producto <span class="required">*</span></label>
-                                <select id="cosecha-producto" class="form-control" required>
+                                <label for="crear-cosecha-producto">Producto <span class="required">*</span></label>
+                                <select id="crear-cosecha-producto" class="form-control" required>
                                     <option value="">Seleccionar producto...</option>
                                 </select>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="cosecha-fecha">Fecha de Cosecha <span class="required">*</span></label>
-                                    <input type="datetime-local" id="cosecha-fecha" class="form-control" required>
+                                    <label for="crear-cosecha-fecha">Fecha de Cosecha <span class="required">*</span></label>
+                                    <input type="datetime-local" id="crear-cosecha-fecha" class="form-control" required>
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="cosecha-cantidad">Cantidad Recolectada (kg) <span class="required">*</span></label>
-                                    <input type="number" id="cosecha-cantidad" class="form-control" 
+                                    <label for="crear-cosecha-cantidad">Cantidad Recolectada (kg) <span class="required">*</span></label>
+                                    <input type="number" id="crear-cosecha-cantidad" class="form-control"
                                            min="1" step="1" required placeholder="Ej: 2500">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="cosecha-calidad">Calidad del Producto <span class="required">*</span></label>
-                                    <select id="cosecha-calidad" class="form-control" required>
+                                    <label for="crear-cosecha-calidad">Calidad del Producto <span class="required">*</span></label>
+                                    <select id="crear-cosecha-calidad" class="form-control" required>
                                         <option value="">Seleccionar...</option>
                                     </select>
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="cosecha-estado">Estado</label>
-                                    <select id="cosecha-estado" class="form-control">
+                                    <label for="crear-cosecha-estado">Estado</label>
+                                    <select id="crear-cosecha-estado" class="form-control">
                                         <option value="">Seleccionar...</option>
                                     </select>
                                 </div>
@@ -272,39 +355,124 @@
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="cosecha-trabajadores">Número de Trabajadores</label>
-                                    <input type="number" id="cosecha-trabajadores" class="form-control" 
+                                    <label for="crear-cosecha-trabajadores">Número de Trabajadores</label>
+                                    <input type="number" id="crear-cosecha-trabajadores" class="form-control"
                                            min="1" step="1" placeholder="Ej: 8">
                                 </div>
-                                
+
                                 <div class="form-group">
-                                    <label for="cosecha-costo">Costo Mano de Obra ($)</label>
-                                    <input type="number" id="cosecha-costo" class="form-control" 
+                                    <label for="crear-cosecha-costo">Costo Mano de Obra ($)</label>
+                                    <input type="number" id="crear-cosecha-costo" class="form-control"
                                            min="0" step="1000" placeholder="Ej: 960000">
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="cosecha-clima">Condiciones Climáticas</label>
-                                <select id="cosecha-clima" class="form-control">
+                                <label for="crear-cosecha-clima">Condiciones Climáticas</label>
+                                <select id="crear-cosecha-clima" class="form-control">
                                     <option value="">Seleccionar...</option>
                                 </select>
                             </div>
 
                             <div class="form-group">
-                                <label for="cosecha-observaciones">Observaciones</label>
-                                <textarea id="cosecha-observaciones" class="form-control" rows="3" 
+                                <label for="crear-cosecha-observaciones">Observaciones</label>
+                                <textarea id="crear-cosecha-observaciones" class="form-control" rows="3"
                                           placeholder="Ingrese observaciones adicionales..."></textarea>
                             </div>
 
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-success" id="btn-submit-cosecha">
-                                    Guardar
+                                <button type="submit" class="btn btn-success">
+                                    Crear Cosecha
                                 </button>
-                                <button type="button" class="btn btn-secondary" id="btn-limpiar-form-cosecha">
+                                <button type="button" class="btn btn-secondary" id="btn-limpiar-crear-cosecha">
                                     Limpiar
                                 </button>
-                                <button type="button" class="btn btn-danger" id="btn-cancelar-form-cosecha">
+                                <button type="button" class="btn btn-danger" id="btn-cancelar-crear-cosecha">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Formulario EDITAR Cosecha -->
+                <div id="form-editar-cosecha-container" class="card hidden">
+                    <div class="card-header">
+                        <h3>Editar Cosecha</h3>
+                        <button class="btn-close" id="btn-cerrar-editar-cosecha">&times;</button>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-editar-cosecha">
+                            <input type="hidden" id="editar-cosecha-id">
+
+                            <div class="form-group">
+                                <label for="editar-cosecha-producto">Producto <span class="required">*</span></label>
+                                <select id="editar-cosecha-producto" class="form-control" required>
+                                    <option value="">Seleccionar producto...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-cosecha-fecha">Fecha de Cosecha <span class="required">*</span></label>
+                                    <input type="datetime-local" id="editar-cosecha-fecha" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-cosecha-cantidad">Cantidad Recolectada (kg) <span class="required">*</span></label>
+                                    <input type="number" id="editar-cosecha-cantidad" class="form-control"
+                                           min="1" step="1" required placeholder="Ej: 2500">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-cosecha-calidad">Calidad del Producto <span class="required">*</span></label>
+                                    <select id="editar-cosecha-calidad" class="form-control" required>
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-cosecha-estado">Estado</label>
+                                    <select id="editar-cosecha-estado" class="form-control">
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editar-cosecha-trabajadores">Número de Trabajadores</label>
+                                    <input type="number" id="editar-cosecha-trabajadores" class="form-control"
+                                           min="1" step="1" placeholder="Ej: 8">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="editar-cosecha-costo">Costo Mano de Obra ($)</label>
+                                    <input type="number" id="editar-cosecha-costo" class="form-control"
+                                           min="0" step="1000" placeholder="Ej: 960000">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editar-cosecha-clima">Condiciones Climáticas</label>
+                                <select id="editar-cosecha-clima" class="form-control">
+                                    <option value="">Seleccionar...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editar-cosecha-observaciones">Observaciones</label>
+                                <textarea id="editar-cosecha-observaciones" class="form-control" rows="3"
+                                          placeholder="Ingrese observaciones adicionales..."></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">
+                                    Actualizar Cosecha
+                                </button>
+                                <button type="button" class="btn btn-danger" id="btn-cancelar-editar-cosecha">
                                     Cancelar
                                 </button>
                             </div>

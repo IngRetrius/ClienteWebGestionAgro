@@ -72,8 +72,9 @@ const APP = {
         });
 
         // ===== PRODUCTOS =====
+        // Botón CREAR producto
         document.getElementById('btn-crear-producto')?.addEventListener('click', () => {
-            UI.mostrarFormulario('producto', 'crear');
+            UI.mostrarFormularioCrearProducto();
         });
 
         document.getElementById('btn-listar-productos')?.addEventListener('click', () => {
@@ -84,26 +85,42 @@ const APP = {
             this.buscarProductosPorTipo();
         });
 
-        document.getElementById('form-producto')?.addEventListener('submit', (e) => {
+        // Formulario CREAR producto
+        document.getElementById('form-crear-producto')?.addEventListener('submit', (e) => {
             e.preventDefault();
-            this.guardarProducto();
+            this.crearProducto();
         });
 
-        document.getElementById('btn-limpiar-form-producto')?.addEventListener('click', () => {
-            document.getElementById('form-producto').reset();
+        document.getElementById('btn-limpiar-crear-producto')?.addEventListener('click', () => {
+            document.getElementById('form-crear-producto').reset();
         });
 
-        document.getElementById('btn-cancelar-form-producto')?.addEventListener('click', () => {
-            UI.ocultarFormulario('producto');
+        document.getElementById('btn-cancelar-crear-producto')?.addEventListener('click', () => {
+            UI.ocultarFormularioCrearProducto();
         });
 
-        document.getElementById('btn-cerrar-form-producto')?.addEventListener('click', () => {
-            UI.ocultarFormulario('producto');
+        document.getElementById('btn-cerrar-crear-producto')?.addEventListener('click', () => {
+            UI.ocultarFormularioCrearProducto();
+        });
+
+        // Formulario EDITAR producto
+        document.getElementById('form-editar-producto')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.actualizarProducto();
+        });
+
+        document.getElementById('btn-cancelar-editar-producto')?.addEventListener('click', () => {
+            UI.ocultarFormularioEditarProducto();
+        });
+
+        document.getElementById('btn-cerrar-editar-producto')?.addEventListener('click', () => {
+            UI.ocultarFormularioEditarProducto();
         });
 
         // ===== COSECHAS =====
+        // Botón CREAR cosecha
         document.getElementById('btn-crear-cosecha')?.addEventListener('click', () => {
-            UI.mostrarFormulario('cosecha', 'crear');
+            UI.mostrarFormularioCrearCosecha();
         });
 
         document.getElementById('btn-listar-cosechas')?.addEventListener('click', () => {
@@ -114,21 +131,36 @@ const APP = {
             this.buscarCosechasPorCalidad();
         });
 
-        document.getElementById('form-cosecha')?.addEventListener('submit', (e) => {
+        // Formulario CREAR cosecha
+        document.getElementById('form-crear-cosecha')?.addEventListener('submit', (e) => {
             e.preventDefault();
-            this.guardarCosecha();
+            this.crearCosecha();
         });
 
-        document.getElementById('btn-limpiar-form-cosecha')?.addEventListener('click', () => {
-            document.getElementById('form-cosecha').reset();
+        document.getElementById('btn-limpiar-crear-cosecha')?.addEventListener('click', () => {
+            document.getElementById('form-crear-cosecha').reset();
         });
 
-        document.getElementById('btn-cancelar-form-cosecha')?.addEventListener('click', () => {
-            UI.ocultarFormulario('cosecha');
+        document.getElementById('btn-cancelar-crear-cosecha')?.addEventListener('click', () => {
+            UI.ocultarFormularioCrearCosecha();
         });
 
-        document.getElementById('btn-cerrar-form-cosecha')?.addEventListener('click', () => {
-            UI.ocultarFormulario('cosecha');
+        document.getElementById('btn-cerrar-crear-cosecha')?.addEventListener('click', () => {
+            UI.ocultarFormularioCrearCosecha();
+        });
+
+        // Formulario EDITAR cosecha
+        document.getElementById('form-editar-cosecha')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.actualizarCosecha();
+        });
+
+        document.getElementById('btn-cancelar-editar-cosecha')?.addEventListener('click', () => {
+            UI.ocultarFormularioEditarCosecha();
+        });
+
+        document.getElementById('btn-cerrar-editar-cosecha')?.addEventListener('click', () => {
+            UI.ocultarFormularioEditarCosecha();
         });
 
         // ===== MAESTRO-DETALLE =====
@@ -192,10 +224,10 @@ const APP = {
     },
 
     /**
-     * Guarda un producto (crear o actualizar)
+     * Crea un nuevo producto
      */
-    async guardarProducto() {
-        const datos = UI.obtenerDatosFormulario('producto');
+    async crearProducto() {
+        const datos = UI.obtenerDatosFormularioCrearProducto();
 
         // Validar datos
         if (!this.validarDatosProducto(datos)) {
@@ -204,40 +236,60 @@ const APP = {
 
         try {
             UI.mostrarLoading();
-
-            if (UI.state.modoEdicion) {
-                // Actualizar
-                await API.actualizarProducto(UI.state.idEdicion, datos);
-                UI.mostrarToast(CONFIG.MENSAJES.PRODUCTO_ACTUALIZADO, 'success');
-            } else {
-                // Crear
-                await API.crearProducto(datos);
-                UI.mostrarToast(CONFIG.MENSAJES.PRODUCTO_CREADO, 'success');
-            }
-
+            await API.crearProducto(datos);
             UI.ocultarLoading();
-            UI.ocultarFormulario('producto');
+            UI.mostrarToast(CONFIG.MENSAJES.PRODUCTO_CREADO, 'success');
+            UI.ocultarFormularioCrearProducto();
             await this.listarProductos();
             await UI.cargarProductosEnSelect();
         } catch (error) {
             UI.ocultarLoading();
-            const mensaje = UI.state.modoEdicion ? 
-                CONFIG.MENSAJES.ERROR_ACTUALIZAR_PRODUCTO : 
-                CONFIG.MENSAJES.ERROR_CREAR_PRODUCTO;
-            UI.mostrarToast(mensaje, 'error');
-            console.error('[APP] Error al guardar producto:', error);
+            UI.mostrarToast(CONFIG.MENSAJES.ERROR_CREAR_PRODUCTO, 'error');
+            console.error('[APP] Error al crear producto:', error);
         }
     },
 
     /**
-     * Edita un producto
+     * Actualiza un producto existente
+     */
+    async actualizarProducto() {
+        const datos = UI.obtenerDatosFormularioEditarProducto();
+        const id = UI.state.productoIdEdicion;
+
+        if (!id) {
+            UI.mostrarToast('Error: ID de producto no encontrado', 'error');
+            return;
+        }
+
+        // Validar datos
+        if (!this.validarDatosProducto(datos)) {
+            return;
+        }
+
+        try {
+            UI.mostrarLoading();
+            await API.actualizarProducto(id, datos);
+            UI.ocultarLoading();
+            UI.mostrarToast(CONFIG.MENSAJES.PRODUCTO_ACTUALIZADO, 'success');
+            UI.ocultarFormularioEditarProducto();
+            await this.listarProductos();
+            await UI.cargarProductosEnSelect();
+        } catch (error) {
+            UI.ocultarLoading();
+            UI.mostrarToast(CONFIG.MENSAJES.ERROR_ACTUALIZAR_PRODUCTO, 'error');
+            console.error('[APP] Error al actualizar producto:', error);
+        }
+    },
+
+    /**
+     * Edita un producto (muestra formulario de edición)
      */
     async editarProducto(id) {
         try {
             UI.mostrarLoading();
             const producto = await API.obtenerProductoPorId(id);
             UI.ocultarLoading();
-            UI.mostrarFormulario('producto', 'editar', producto);
+            UI.mostrarFormularioEditarProducto(producto);
         } catch (error) {
             UI.ocultarLoading();
             UI.mostrarToast('Error al cargar el producto', 'error');
@@ -338,10 +390,10 @@ const APP = {
     },
 
     /**
-     * Guarda una cosecha (crear o actualizar)
+     * Crea una nueva cosecha
      */
-    async guardarCosecha() {
-        const datos = UI.obtenerDatosFormulario('cosecha');
+    async crearCosecha() {
+        const datos = UI.obtenerDatosFormularioCrearCosecha();
 
         // Validar datos
         if (!this.validarDatosCosecha(datos)) {
@@ -350,39 +402,58 @@ const APP = {
 
         try {
             UI.mostrarLoading();
-
-            if (UI.state.modoEdicion) {
-                // Actualizar
-                await API.actualizarCosecha(UI.state.idEdicion, datos);
-                UI.mostrarToast(CONFIG.MENSAJES.COSECHA_ACTUALIZADA, 'success');
-            } else {
-                // Crear
-                await API.crearCosecha(datos);
-                UI.mostrarToast(CONFIG.MENSAJES.COSECHA_CREADA, 'success');
-            }
-
+            await API.crearCosecha(datos);
             UI.ocultarLoading();
-            UI.ocultarFormulario('cosecha');
+            UI.mostrarToast(CONFIG.MENSAJES.COSECHA_CREADA, 'success');
+            UI.ocultarFormularioCrearCosecha();
             await this.listarCosechas();
         } catch (error) {
             UI.ocultarLoading();
-            const mensaje = UI.state.modoEdicion ? 
-                CONFIG.MENSAJES.ERROR_ACTUALIZAR_COSECHA : 
-                CONFIG.MENSAJES.ERROR_CREAR_COSECHA;
-            UI.mostrarToast(mensaje, 'error');
-            console.error('[APP] Error al guardar cosecha:', error);
+            UI.mostrarToast(CONFIG.MENSAJES.ERROR_CREAR_COSECHA, 'error');
+            console.error('[APP] Error al crear cosecha:', error);
         }
     },
 
     /**
-     * Edita una cosecha
+     * Actualiza una cosecha existente
+     */
+    async actualizarCosecha() {
+        const datos = UI.obtenerDatosFormularioEditarCosecha();
+        const id = UI.state.cosechaIdEdicion;
+
+        if (!id) {
+            UI.mostrarToast('Error: ID de cosecha no encontrado', 'error');
+            return;
+        }
+
+        // Validar datos
+        if (!this.validarDatosCosecha(datos)) {
+            return;
+        }
+
+        try {
+            UI.mostrarLoading();
+            await API.actualizarCosecha(id, datos);
+            UI.ocultarLoading();
+            UI.mostrarToast(CONFIG.MENSAJES.COSECHA_ACTUALIZADA, 'success');
+            UI.ocultarFormularioEditarCosecha();
+            await this.listarCosechas();
+        } catch (error) {
+            UI.ocultarLoading();
+            UI.mostrarToast(CONFIG.MENSAJES.ERROR_ACTUALIZAR_COSECHA, 'error');
+            console.error('[APP] Error al actualizar cosecha:', error);
+        }
+    },
+
+    /**
+     * Edita una cosecha (muestra formulario de edición)
      */
     async editarCosecha(id) {
         try {
             UI.mostrarLoading();
             const cosecha = await API.obtenerCosechaPorId(id);
             UI.ocultarLoading();
-            UI.mostrarFormulario('cosecha', 'editar', cosecha);
+            UI.mostrarFormularioEditarCosecha(cosecha);
         } catch (error) {
             UI.ocultarLoading();
             UI.mostrarToast('Error al cargar la cosecha', 'error');
@@ -507,18 +578,18 @@ const APP = {
      * Crea una cosecha para un producto específico (desde maestro-detalle)
      */
     async crearCosechaParaProducto(productoId) {
-        // Mostrar formulario de cosecha
-        UI.mostrarFormulario('cosecha', 'crear');
-        
-        // Pre-seleccionar el producto
-        const selectProducto = document.getElementById('cosecha-producto');
+        // Mostrar formulario de CREAR cosecha
+        UI.mostrarFormularioCrearCosecha();
+
+        // Pre-seleccionar el producto y deshabilitar el select
+        const selectProducto = document.getElementById('crear-cosecha-producto');
         if (selectProducto) {
             selectProducto.value = productoId;
-            selectProducto.disabled = true; // No permitir cambiar el producto
+            selectProducto.disabled = true;
         }
 
         // Modificar el evento de guardar para usar el endpoint maestro-detalle
-        const form = document.getElementById('form-cosecha');
+        const form = document.getElementById('form-crear-cosecha');
         const nuevoForm = form.cloneNode(true);
         form.parentNode.replaceChild(nuevoForm, form);
 
@@ -532,7 +603,7 @@ const APP = {
      * Guarda una cosecha para un producto (usando endpoint maestro-detalle)
      */
     async guardarCosechaParaProducto(productoId) {
-        const datos = UI.obtenerDatosFormulario('cosecha');
+        const datos = UI.obtenerDatosFormularioCrearCosecha();
         datos.productoId = productoId; // Asegurar que el productoId sea correcto
 
         if (!this.validarDatosCosecha(datos)) {
@@ -544,13 +615,13 @@ const APP = {
             await API.crearCosechaParaProducto(productoId, datos);
             UI.mostrarToast('Cosecha agregada al producto exitosamente', 'success');
             UI.ocultarLoading();
-            UI.ocultarFormulario('cosecha');
-            
+            UI.ocultarFormularioCrearCosecha();
+
             // Recargar las cosechas del producto
             await UI.seleccionarProductoMaestro(productoId);
-            
+
             // Restaurar el select de producto
-            const selectProducto = document.getElementById('cosecha-producto');
+            const selectProducto = document.getElementById('crear-cosecha-producto');
             if (selectProducto) {
                 selectProducto.disabled = false;
             }
@@ -569,17 +640,18 @@ const APP = {
             UI.mostrarLoading();
             const cosecha = await API.obtenerCosechaDeProducto(productoId, cosechaId);
             UI.ocultarLoading();
-            
-            UI.mostrarFormulario('cosecha', 'editar', cosecha);
-            
+
+            // Mostrar formulario de EDITAR cosecha
+            UI.mostrarFormularioEditarCosecha(cosecha);
+
             // Deshabilitar cambio de producto
-            const selectProducto = document.getElementById('cosecha-producto');
+            const selectProducto = document.getElementById('editar-cosecha-producto');
             if (selectProducto) {
                 selectProducto.disabled = true;
             }
 
             // Modificar el evento de guardar
-            const form = document.getElementById('form-cosecha');
+            const form = document.getElementById('form-editar-cosecha');
             const nuevoForm = form.cloneNode(true);
             form.parentNode.replaceChild(nuevoForm, form);
 
@@ -598,7 +670,7 @@ const APP = {
      * Actualiza una cosecha de un producto
      */
     async actualizarCosechaDeProducto(productoId, cosechaId) {
-        const datos = UI.obtenerDatosFormulario('cosecha');
+        const datos = UI.obtenerDatosFormularioEditarCosecha();
         datos.productoId = productoId;
 
         if (!this.validarDatosCosecha(datos)) {
@@ -610,13 +682,13 @@ const APP = {
             await API.actualizarCosechaDeProducto(productoId, cosechaId, datos);
             UI.mostrarToast('Cosecha actualizada exitosamente', 'success');
             UI.ocultarLoading();
-            UI.ocultarFormulario('cosecha');
-            
+            UI.ocultarFormularioEditarCosecha();
+
             // Recargar las cosechas del producto
             await UI.seleccionarProductoMaestro(productoId);
-            
+
             // Restaurar el select de producto
-            const selectProducto = document.getElementById('cosecha-producto');
+            const selectProducto = document.getElementById('editar-cosecha-producto');
             if (selectProducto) {
                 selectProducto.disabled = false;
             }

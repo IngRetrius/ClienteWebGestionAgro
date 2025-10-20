@@ -8,9 +8,8 @@ const UI = {
     // Estado actual de la UI
     state: {
         productoSeleccionadoMaestro: null,
-        modoEdicion: false,
-        idEdicion: null,
-        tipoFormulario: null // 'producto' o 'cosecha'
+        productoIdEdicion: null,
+        cosechaIdEdicion: null
     },
 
     // ==================== GESTIÓN DE SECCIONES ====================
@@ -46,133 +45,256 @@ const UI = {
     // ==================== GESTIÓN DE FORMULARIOS ====================
 
     /**
-     * Muestra un formulario (producto o cosecha)
+     * Muestra el formulario de CREAR producto
      */
-    mostrarFormulario(tipo, modo = 'crear', datos = null) {
-        const container = document.getElementById(`form-${tipo}-container`);
-        const titulo = document.getElementById(`form-${tipo}-title`);
-        const form = document.getElementById(`form-${tipo}`);
+    mostrarFormularioCrearProducto() {
+        const container = document.getElementById('form-crear-producto-container');
+        const form = document.getElementById('form-crear-producto');
 
         if (!container || !form) {
-            console.error(`[UI] Formulario ${tipo} no encontrado`);
+            console.error('[UI] Formulario crear producto no encontrado');
             return;
         }
 
         // Limpiar formulario
         form.reset();
-
-        // Configurar título según modo
-        if (modo === 'crear') {
-            titulo.textContent = tipo === 'producto' ? 'Crear Nuevo Producto' : 'Crear Nueva Cosecha';
-            this.state.modoEdicion = false;
-            this.state.idEdicion = null;
-        } else {
-            titulo.textContent = tipo === 'producto' ? 'Editar Producto' : 'Editar Cosecha';
-            this.state.modoEdicion = true;
-            this.state.idEdicion = datos?.id || null;
-
-            // Llenar formulario con datos
-            if (datos) {
-                this.llenarFormulario(tipo, datos);
-            }
-        }
-
-        this.state.tipoFormulario = tipo;
         container.classList.remove('hidden');
 
         // Scroll al formulario
         container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-        console.log(`[UI] Formulario ${tipo} mostrado en modo ${modo}`);
+        console.log('[UI] Formulario crear producto mostrado');
     },
 
     /**
-     * Oculta un formulario
+     * Oculta el formulario de CREAR producto
      */
-    ocultarFormulario(tipo) {
-        const container = document.getElementById(`form-${tipo}-container`);
-        const form = document.getElementById(`form-${tipo}`);
+    ocultarFormularioCrearProducto() {
+        const container = document.getElementById('form-crear-producto-container');
+        const form = document.getElementById('form-crear-producto');
 
         if (container && form) {
             container.classList.add('hidden');
             form.reset();
-            this.state.modoEdicion = false;
-            this.state.idEdicion = null;
-            this.state.tipoFormulario = null;
         }
 
-        console.log(`[UI] Formulario ${tipo} ocultado`);
+        console.log('[UI] Formulario crear producto ocultado');
     },
 
     /**
-     * Llena un formulario con datos
+     * Muestra el formulario de EDITAR producto
      */
-    llenarFormulario(tipo, datos) {
-        if (tipo === 'producto') {
-            document.getElementById('producto-id').value = datos.id || '';
-            document.getElementById('producto-nombre').value = datos.nombre || '';
-            document.getElementById('producto-tipo').value = datos.tipoCultivo || '';
-            document.getElementById('producto-hectareas').value = datos.hectareasCultivadas || '';
-            document.getElementById('producto-cantidad').value = datos.cantidadProducida || '';
-            document.getElementById('producto-precio').value = datos.precioVenta || '';
-            document.getElementById('producto-costo').value = datos.costoProduccion || '';
-            document.getElementById('producto-temporada').value = datos.temporada || '';
-            document.getElementById('producto-suelo').value = datos.tipoSuelo || '';
-            document.getElementById('producto-finca').value = datos.codigoFinca || '';
-        } else if (tipo === 'cosecha') {
-            document.getElementById('cosecha-id').value = datos.id || '';
-            document.getElementById('cosecha-producto').value = datos.productoId || '';
-            
-            // Formatear fecha para input datetime-local
-            if (datos.fechaCosecha) {
-                const fecha = new Date(datos.fechaCosecha);
-                const fechaLocal = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
-                document.getElementById('cosecha-fecha').value = fechaLocal.toISOString().slice(0, 16);
-            }
-            
-            document.getElementById('cosecha-cantidad').value = datos.cantidadRecolectada || '';
-            document.getElementById('cosecha-calidad').value = datos.calidadProducto || '';
-            document.getElementById('cosecha-estado').value = datos.estadoCosecha || '';
-            document.getElementById('cosecha-trabajadores').value = datos.numeroTrabajadores || '';
-            document.getElementById('cosecha-costo').value = datos.costoManoObra || '';
-            document.getElementById('cosecha-clima').value = datos.condicionesClimaticas || '';
-            document.getElementById('cosecha-observaciones').value = datos.observaciones || '';
+    mostrarFormularioEditarProducto(producto) {
+        const container = document.getElementById('form-editar-producto-container');
+        const form = document.getElementById('form-editar-producto');
+
+        if (!container || !form) {
+            console.error('[UI] Formulario editar producto no encontrado');
+            return;
         }
+
+        // Guardar ID en estado
+        this.state.productoIdEdicion = producto.id;
+
+        // Llenar formulario con datos
+        document.getElementById('editar-producto-id').value = producto.id || '';
+        document.getElementById('editar-producto-nombre').value = producto.nombre || '';
+        document.getElementById('editar-producto-tipo').value = producto.tipoCultivo || '';
+        document.getElementById('editar-producto-hectareas').value = producto.hectareasCultivadas || '';
+        document.getElementById('editar-producto-cantidad').value = producto.cantidadProducida || '';
+        document.getElementById('editar-producto-precio').value = producto.precioVenta || '';
+        document.getElementById('editar-producto-costo').value = producto.costoProduccion || '';
+        document.getElementById('editar-producto-temporada').value = producto.temporada || '';
+        document.getElementById('editar-producto-suelo').value = producto.tipoSuelo || '';
+        document.getElementById('editar-producto-finca').value = producto.codigoFinca || '';
+
+        container.classList.remove('hidden');
+
+        // Scroll al formulario
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log(`[UI] Formulario editar producto mostrado para ID: ${producto.id}`);
     },
 
     /**
-     * Obtiene los datos de un formulario
+     * Oculta el formulario de EDITAR producto
      */
-    obtenerDatosFormulario(tipo) {
-        if (tipo === 'producto') {
-            return {
-                id: document.getElementById('producto-id').value || null,
-                nombre: document.getElementById('producto-nombre').value,
-                tipoCultivo: document.getElementById('producto-tipo').value,
-                hectareasCultivadas: parseFloat(document.getElementById('producto-hectareas').value),
-                cantidadProducida: parseInt(document.getElementById('producto-cantidad').value),
-                precioVenta: parseFloat(document.getElementById('producto-precio').value),
-                costoProduccion: parseFloat(document.getElementById('producto-costo').value),
-                temporada: document.getElementById('producto-temporada').value,
-                tipoSuelo: document.getElementById('producto-suelo').value,
-                codigoFinca: document.getElementById('producto-finca').value
-            };
-        } else if (tipo === 'cosecha') {
-            return {
-                id: document.getElementById('cosecha-id').value || null,
-                productoId: document.getElementById('cosecha-producto').value,
-                fechaCosecha: document.getElementById('cosecha-fecha').value,
-                cantidadRecolectada: parseInt(document.getElementById('cosecha-cantidad').value),
-                calidadProducto: document.getElementById('cosecha-calidad').value,
-                estadoCosecha: document.getElementById('cosecha-estado').value || 'Pendiente',
-                numeroTrabajadores: parseInt(document.getElementById('cosecha-trabajadores').value) || null,
-                costoManoObra: parseFloat(document.getElementById('cosecha-costo').value) || null,
-                condicionesClimaticas: document.getElementById('cosecha-clima').value,
-                observaciones: document.getElementById('cosecha-observaciones').value
-            };
+    ocultarFormularioEditarProducto() {
+        const container = document.getElementById('form-editar-producto-container');
+        const form = document.getElementById('form-editar-producto');
+
+        if (container && form) {
+            container.classList.add('hidden');
+            form.reset();
+            this.state.productoIdEdicion = null;
         }
 
-        return null;
+        console.log('[UI] Formulario editar producto ocultado');
+    },
+
+    /**
+     * Muestra el formulario de CREAR cosecha
+     */
+    mostrarFormularioCrearCosecha() {
+        const container = document.getElementById('form-crear-cosecha-container');
+        const form = document.getElementById('form-crear-cosecha');
+
+        if (!container || !form) {
+            console.error('[UI] Formulario crear cosecha no encontrado');
+            return;
+        }
+
+        // Limpiar formulario
+        form.reset();
+        container.classList.remove('hidden');
+
+        // Scroll al formulario
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log('[UI] Formulario crear cosecha mostrado');
+    },
+
+    /**
+     * Oculta el formulario de CREAR cosecha
+     */
+    ocultarFormularioCrearCosecha() {
+        const container = document.getElementById('form-crear-cosecha-container');
+        const form = document.getElementById('form-crear-cosecha');
+
+        if (container && form) {
+            container.classList.add('hidden');
+            form.reset();
+        }
+
+        console.log('[UI] Formulario crear cosecha ocultado');
+    },
+
+    /**
+     * Muestra el formulario de EDITAR cosecha
+     */
+    mostrarFormularioEditarCosecha(cosecha) {
+        const container = document.getElementById('form-editar-cosecha-container');
+        const form = document.getElementById('form-editar-cosecha');
+
+        if (!container || !form) {
+            console.error('[UI] Formulario editar cosecha no encontrado');
+            return;
+        }
+
+        // Guardar ID en estado
+        this.state.cosechaIdEdicion = cosecha.id;
+
+        // Llenar formulario con datos
+        document.getElementById('editar-cosecha-id').value = cosecha.id || '';
+        document.getElementById('editar-cosecha-producto').value = cosecha.productoId || '';
+
+        // Formatear fecha para input datetime-local
+        if (cosecha.fechaCosecha) {
+            const fecha = new Date(cosecha.fechaCosecha);
+            const fechaLocal = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+            document.getElementById('editar-cosecha-fecha').value = fechaLocal.toISOString().slice(0, 16);
+        }
+
+        document.getElementById('editar-cosecha-cantidad').value = cosecha.cantidadRecolectada || '';
+        document.getElementById('editar-cosecha-calidad').value = cosecha.calidadProducto || '';
+        document.getElementById('editar-cosecha-estado').value = cosecha.estadoCosecha || '';
+        document.getElementById('editar-cosecha-trabajadores').value = cosecha.numeroTrabajadores || '';
+        document.getElementById('editar-cosecha-costo').value = cosecha.costoManoObra || '';
+        document.getElementById('editar-cosecha-clima').value = cosecha.condicionesClimaticas || '';
+        document.getElementById('editar-cosecha-observaciones').value = cosecha.observaciones || '';
+
+        container.classList.remove('hidden');
+
+        // Scroll al formulario
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log(`[UI] Formulario editar cosecha mostrado para ID: ${cosecha.id}`);
+    },
+
+    /**
+     * Oculta el formulario de EDITAR cosecha
+     */
+    ocultarFormularioEditarCosecha() {
+        const container = document.getElementById('form-editar-cosecha-container');
+        const form = document.getElementById('form-editar-cosecha');
+
+        if (container && form) {
+            container.classList.add('hidden');
+            form.reset();
+            this.state.cosechaIdEdicion = null;
+        }
+
+        console.log('[UI] Formulario editar cosecha ocultado');
+    },
+
+    /**
+     * Obtiene los datos del formulario de CREAR producto
+     */
+    obtenerDatosFormularioCrearProducto() {
+        return {
+            nombre: document.getElementById('crear-producto-nombre').value,
+            tipoCultivo: document.getElementById('crear-producto-tipo').value,
+            hectareasCultivadas: parseFloat(document.getElementById('crear-producto-hectareas').value),
+            cantidadProducida: parseInt(document.getElementById('crear-producto-cantidad').value),
+            precioVenta: parseFloat(document.getElementById('crear-producto-precio').value),
+            costoProduccion: parseFloat(document.getElementById('crear-producto-costo').value),
+            temporada: document.getElementById('crear-producto-temporada').value,
+            tipoSuelo: document.getElementById('crear-producto-suelo').value,
+            codigoFinca: document.getElementById('crear-producto-finca').value
+        };
+    },
+
+    /**
+     * Obtiene los datos del formulario de EDITAR producto
+     */
+    obtenerDatosFormularioEditarProducto() {
+        return {
+            id: document.getElementById('editar-producto-id').value,
+            nombre: document.getElementById('editar-producto-nombre').value,
+            tipoCultivo: document.getElementById('editar-producto-tipo').value,
+            hectareasCultivadas: parseFloat(document.getElementById('editar-producto-hectareas').value),
+            cantidadProducida: parseInt(document.getElementById('editar-producto-cantidad').value),
+            precioVenta: parseFloat(document.getElementById('editar-producto-precio').value),
+            costoProduccion: parseFloat(document.getElementById('editar-producto-costo').value),
+            temporada: document.getElementById('editar-producto-temporada').value,
+            tipoSuelo: document.getElementById('editar-producto-suelo').value,
+            codigoFinca: document.getElementById('editar-producto-finca').value
+        };
+    },
+
+    /**
+     * Obtiene los datos del formulario de CREAR cosecha
+     */
+    obtenerDatosFormularioCrearCosecha() {
+        return {
+            productoId: document.getElementById('crear-cosecha-producto').value,
+            fechaCosecha: document.getElementById('crear-cosecha-fecha').value,
+            cantidadRecolectada: parseInt(document.getElementById('crear-cosecha-cantidad').value),
+            calidadProducto: document.getElementById('crear-cosecha-calidad').value,
+            estadoCosecha: document.getElementById('crear-cosecha-estado').value || 'Pendiente',
+            numeroTrabajadores: parseInt(document.getElementById('crear-cosecha-trabajadores').value) || null,
+            costoManoObra: parseFloat(document.getElementById('crear-cosecha-costo').value) || null,
+            condicionesClimaticas: document.getElementById('crear-cosecha-clima').value,
+            observaciones: document.getElementById('crear-cosecha-observaciones').value
+        };
+    },
+
+    /**
+     * Obtiene los datos del formulario de EDITAR cosecha
+     */
+    obtenerDatosFormularioEditarCosecha() {
+        return {
+            id: document.getElementById('editar-cosecha-id').value,
+            productoId: document.getElementById('editar-cosecha-producto').value,
+            fechaCosecha: document.getElementById('editar-cosecha-fecha').value,
+            cantidadRecolectada: parseInt(document.getElementById('editar-cosecha-cantidad').value),
+            calidadProducto: document.getElementById('editar-cosecha-calidad').value,
+            estadoCosecha: document.getElementById('editar-cosecha-estado').value || 'Pendiente',
+            numeroTrabajadores: parseInt(document.getElementById('editar-cosecha-trabajadores').value) || null,
+            costoManoObra: parseFloat(document.getElementById('editar-cosecha-costo').value) || null,
+            condicionesClimaticas: document.getElementById('editar-cosecha-clima').value,
+            observaciones: document.getElementById('editar-cosecha-observaciones').value
+        };
     },
 
     // ==================== RENDERIZADO DE TABLAS ====================
@@ -571,19 +693,30 @@ const UI = {
      * Carga las opciones de los selects
      */
     cargarOpcionesSelects() {
-        // Tipos de cultivo
-        const selectTipoProducto = document.getElementById('producto-tipo');
-        const selectTipoFiltro = document.getElementById('select-tipo-producto');
-        
-        if (selectTipoProducto) {
+        // Tipos de cultivo - Formulario CREAR
+        const selectTipoCrearProducto = document.getElementById('crear-producto-tipo');
+        if (selectTipoCrearProducto) {
             CONFIG.TIPOS_CULTIVO.forEach(tipo => {
                 const option = document.createElement('option');
                 option.value = tipo;
                 option.textContent = tipo;
-                selectTipoProducto.appendChild(option);
+                selectTipoCrearProducto.appendChild(option);
             });
         }
 
+        // Tipos de cultivo - Formulario EDITAR
+        const selectTipoEditarProducto = document.getElementById('editar-producto-tipo');
+        if (selectTipoEditarProducto) {
+            CONFIG.TIPOS_CULTIVO.forEach(tipo => {
+                const option = document.createElement('option');
+                option.value = tipo;
+                option.textContent = tipo;
+                selectTipoEditarProducto.appendChild(option);
+            });
+        }
+
+        // Tipos de cultivo - Filtro
+        const selectTipoFiltro = document.getElementById('select-tipo-producto');
         if (selectTipoFiltro) {
             CONFIG.TIPOS_CULTIVO.forEach(tipo => {
                 const option = document.createElement('option');
@@ -593,41 +726,74 @@ const UI = {
             });
         }
 
-        // Temporadas
-        const selectTemporada = document.getElementById('producto-temporada');
-        if (selectTemporada) {
+        // Temporadas - Formulario CREAR
+        const selectTemporadaCrear = document.getElementById('crear-producto-temporada');
+        if (selectTemporadaCrear) {
             CONFIG.TEMPORADAS.forEach(temporada => {
                 const option = document.createElement('option');
                 option.value = temporada;
                 option.textContent = temporada;
-                selectTemporada.appendChild(option);
+                selectTemporadaCrear.appendChild(option);
             });
         }
 
-        // Tipos de suelo
-        const selectSuelo = document.getElementById('producto-suelo');
-        if (selectSuelo) {
+        // Temporadas - Formulario EDITAR
+        const selectTemporadaEditar = document.getElementById('editar-producto-temporada');
+        if (selectTemporadaEditar) {
+            CONFIG.TEMPORADAS.forEach(temporada => {
+                const option = document.createElement('option');
+                option.value = temporada;
+                option.textContent = temporada;
+                selectTemporadaEditar.appendChild(option);
+            });
+        }
+
+        // Tipos de suelo - Formulario CREAR
+        const selectSueloCrear = document.getElementById('crear-producto-suelo');
+        if (selectSueloCrear) {
             CONFIG.TIPOS_SUELO.forEach(suelo => {
                 const option = document.createElement('option');
                 option.value = suelo;
                 option.textContent = suelo;
-                selectSuelo.appendChild(option);
+                selectSueloCrear.appendChild(option);
             });
         }
 
-        // Calidades
-        const selectCalidad = document.getElementById('cosecha-calidad');
-        const selectCalidadFiltro = document.getElementById('select-calidad-cosecha');
-        
-        if (selectCalidad) {
+        // Tipos de suelo - Formulario EDITAR
+        const selectSueloEditar = document.getElementById('editar-producto-suelo');
+        if (selectSueloEditar) {
+            CONFIG.TIPOS_SUELO.forEach(suelo => {
+                const option = document.createElement('option');
+                option.value = suelo;
+                option.textContent = suelo;
+                selectSueloEditar.appendChild(option);
+            });
+        }
+
+        // Calidades - Formulario CREAR
+        const selectCalidadCrear = document.getElementById('crear-cosecha-calidad');
+        if (selectCalidadCrear) {
             CONFIG.CALIDADES.forEach(calidad => {
                 const option = document.createElement('option');
                 option.value = calidad;
                 option.textContent = calidad;
-                selectCalidad.appendChild(option);
+                selectCalidadCrear.appendChild(option);
             });
         }
 
+        // Calidades - Formulario EDITAR
+        const selectCalidadEditar = document.getElementById('editar-cosecha-calidad');
+        if (selectCalidadEditar) {
+            CONFIG.CALIDADES.forEach(calidad => {
+                const option = document.createElement('option');
+                option.value = calidad;
+                option.textContent = calidad;
+                selectCalidadEditar.appendChild(option);
+            });
+        }
+
+        // Calidades - Filtro
+        const selectCalidadFiltro = document.getElementById('select-calidad-cosecha');
         if (selectCalidadFiltro) {
             CONFIG.CALIDADES.forEach(calidad => {
                 const option = document.createElement('option');
@@ -637,53 +803,85 @@ const UI = {
             });
         }
 
-        // Estados de cosecha
-        const selectEstado = document.getElementById('cosecha-estado');
-        if (selectEstado) {
+        // Estados de cosecha - Formulario CREAR
+        const selectEstadoCrear = document.getElementById('crear-cosecha-estado');
+        if (selectEstadoCrear) {
             CONFIG.ESTADOS_COSECHA.forEach(estado => {
                 const option = document.createElement('option');
                 option.value = estado;
                 option.textContent = estado;
-                selectEstado.appendChild(option);
+                selectEstadoCrear.appendChild(option);
             });
         }
 
-        // Condiciones climáticas
-        const selectClima = document.getElementById('cosecha-clima');
-        if (selectClima) {
+        // Estados de cosecha - Formulario EDITAR
+        const selectEstadoEditar = document.getElementById('editar-cosecha-estado');
+        if (selectEstadoEditar) {
+            CONFIG.ESTADOS_COSECHA.forEach(estado => {
+                const option = document.createElement('option');
+                option.value = estado;
+                option.textContent = estado;
+                selectEstadoEditar.appendChild(option);
+            });
+        }
+
+        // Condiciones climáticas - Formulario CREAR
+        const selectClimaCrear = document.getElementById('crear-cosecha-clima');
+        if (selectClimaCrear) {
             CONFIG.CONDICIONES_CLIMATICAS.forEach(clima => {
                 const option = document.createElement('option');
                 option.value = clima;
                 option.textContent = clima;
-                selectClima.appendChild(option);
+                selectClimaCrear.appendChild(option);
             });
         }
 
-        console.log('[UI] Opciones de selects cargadas');
+        // Condiciones climáticas - Formulario EDITAR
+        const selectClimaEditar = document.getElementById('editar-cosecha-clima');
+        if (selectClimaEditar) {
+            CONFIG.CONDICIONES_CLIMATICAS.forEach(clima => {
+                const option = document.createElement('option');
+                option.value = clima;
+                option.textContent = clima;
+                selectClimaEditar.appendChild(option);
+            });
+        }
+
+        console.log('[UI] Opciones de selects cargadas para TODOS los formularios');
     },
 
     /**
-     * Carga productos en el select de cosechas
+     * Carga productos en el select de cosechas (AMBOS formularios)
      */
     async cargarProductosEnSelect() {
-        const select = document.getElementById('cosecha-producto');
-        
-        if (!select) return;
-
         try {
             const productos = await API.obtenerProductos();
-            
-            // Limpiar opciones existentes excepto la primera
-            select.innerHTML = '<option value="">Seleccionar producto...</option>';
-            
-            productos.forEach(producto => {
-                const option = document.createElement('option');
-                option.value = producto.id;
-                option.textContent = `${producto.id} - ${producto.nombre}`;
-                select.appendChild(option);
-            });
 
-            console.log('[UI] Productos cargados en select');
+            // Select CREAR cosecha
+            const selectCrear = document.getElementById('crear-cosecha-producto');
+            if (selectCrear) {
+                selectCrear.innerHTML = '<option value="">Seleccionar producto...</option>';
+                productos.forEach(producto => {
+                    const option = document.createElement('option');
+                    option.value = producto.id;
+                    option.textContent = `${producto.id} - ${producto.nombre}`;
+                    selectCrear.appendChild(option);
+                });
+            }
+
+            // Select EDITAR cosecha
+            const selectEditar = document.getElementById('editar-cosecha-producto');
+            if (selectEditar) {
+                selectEditar.innerHTML = '<option value="">Seleccionar producto...</option>';
+                productos.forEach(producto => {
+                    const option = document.createElement('option');
+                    option.value = producto.id;
+                    option.textContent = `${producto.id} - ${producto.nombre}`;
+                    selectEditar.appendChild(option);
+                });
+            }
+
+            console.log('[UI] Productos cargados en selects de CREAR y EDITAR');
         } catch (error) {
             console.error('[UI] Error al cargar productos en select:', error);
         }
