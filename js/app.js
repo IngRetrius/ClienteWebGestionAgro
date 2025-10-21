@@ -23,6 +23,9 @@ const APP = {
             // Cargar datos iniciales
             await this.cargarDatosIniciales();
 
+            // Si estamos en maestro-detalle y hay un productoId en URL, seleccionarlo
+            await this.verificarParametrosURL();
+
             console.log('[APP] Aplicación inicializada correctamente');
             UI.mostrarToast('Sistema cargado correctamente', 'success');
         } catch (error) {
@@ -36,13 +39,25 @@ const APP = {
      */
     async cargarDatosIniciales() {
         try {
-            // Cargar productos en la sección de productos
-            await this.listarProductos();
+            // Cargar productos en la sección de productos (solo si existe la tabla)
+            const tablaProductos = document.getElementById('tabla-productos-body');
+            if (tablaProductos) {
+                await this.listarProductos();
+            }
 
-            // Cargar productos en el select de cosechas
-            await UI.cargarProductosEnSelect();
+            // Cargar productos en el select de cosechas (solo si existen los selects)
+            const selectCrearCosecha = document.getElementById('crear-cosecha-producto');
+            if (selectCrearCosecha) {
+                await UI.cargarProductosEnSelect();
+            }
 
-            // Actualizar estadísticas
+            // Cargar maestro-detalle si estamos en esa página
+            const listaMaestro = document.getElementById('lista-productos-maestro');
+            if (listaMaestro) {
+                await this.cargarMaestroDetalle();
+            }
+
+            // Actualizar estadísticas (solo si existen los elementos)
             await UI.actualizarEstadisticasGenerales();
 
             console.log('[APP] Datos iniciales cargados');
@@ -53,24 +68,31 @@ const APP = {
     },
 
     /**
+     * Verifica parámetros URL y ejecuta acciones correspondientes
+     */
+    async verificarParametrosURL() {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productoId = urlParams.get('productoId');
+
+            // Si estamos en maestro-detalle y hay un productoId, seleccionarlo
+            if (productoId && document.getElementById('lista-productos-maestro')) {
+                console.log(`[APP] Seleccionando producto desde URL: ${productoId}`);
+
+                // Esperar un momento para que el DOM esté listo
+                setTimeout(() => {
+                    UI.seleccionarProductoMaestro(productoId);
+                }, 500);
+            }
+        } catch (error) {
+            console.error('[APP] Error al verificar parámetros URL:', error);
+        }
+    },
+
+    /**
      * Configura todos los event listeners
      */
     configurarEventListeners() {
-        // ===== NAVEGACIÓN =====
-        document.querySelectorAll('.nav-tab').forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                const seccion = e.target.dataset.section;
-                UI.mostrarSeccion(seccion);
-
-                // Cargar datos según la sección
-                if (seccion === 'maestro-detalle') {
-                    this.cargarMaestroDetalle();
-                } else if (seccion === 'estadisticas') {
-                    UI.actualizarEstadisticasGenerales();
-                }
-            });
-        });
-
         // ===== PRODUCTOS =====
         // Botón CREAR producto
         document.getElementById('btn-crear-producto')?.addEventListener('click', () => {
@@ -83,6 +105,33 @@ const APP = {
 
         document.getElementById('btn-buscar-tipo')?.addEventListener('click', () => {
             this.buscarProductosPorTipo();
+        });
+
+        // Búsqueda individual de producto
+        document.getElementById('btn-buscar-producto-individual')?.addEventListener('click', () => {
+            this.buscarProductoIndividual();
+        });
+
+        // Enter en el input de búsqueda de producto
+        document.getElementById('input-buscar-producto-id')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.buscarProductoIndividual();
+            }
+        });
+
+        // Botón cerrar resultado de búsqueda de producto
+        document.getElementById('btn-cerrar-resultado-producto')?.addEventListener('click', () => {
+            UI.ocultarResultadoBusquedaProducto();
+        });
+
+        // Botón editar desde búsqueda de producto
+        document.getElementById('btn-editar-desde-busqueda-producto')?.addEventListener('click', () => {
+            this.editarProductoDesdeBusqueda();
+        });
+
+        // Botón eliminar desde búsqueda de producto
+        document.getElementById('btn-eliminar-desde-busqueda-producto')?.addEventListener('click', () => {
+            this.eliminarProductoDesdeBusqueda();
         });
 
         // Formulario CREAR producto
@@ -131,6 +180,33 @@ const APP = {
             this.buscarCosechasPorCalidad();
         });
 
+        // Búsqueda individual de cosecha
+        document.getElementById('btn-buscar-cosecha-individual')?.addEventListener('click', () => {
+            this.buscarCosechaIndividual();
+        });
+
+        // Enter en el input de búsqueda de cosecha
+        document.getElementById('input-buscar-cosecha-id')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.buscarCosechaIndividual();
+            }
+        });
+
+        // Botón cerrar resultado de búsqueda de cosecha
+        document.getElementById('btn-cerrar-resultado-cosecha')?.addEventListener('click', () => {
+            UI.ocultarResultadoBusquedaCosecha();
+        });
+
+        // Botón editar desde búsqueda de cosecha
+        document.getElementById('btn-editar-desde-busqueda-cosecha')?.addEventListener('click', () => {
+            this.editarCosechaDesdeBusqueda();
+        });
+
+        // Botón eliminar desde búsqueda de cosecha
+        document.getElementById('btn-eliminar-desde-busqueda-cosecha')?.addEventListener('click', () => {
+            this.eliminarCosechaDesdeBusqueda();
+        });
+
         // Formulario CREAR cosecha
         document.getElementById('form-crear-cosecha')?.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -166,10 +242,42 @@ const APP = {
         // ===== MAESTRO-DETALLE =====
         document.getElementById('btn-agregar-cosecha-producto')?.addEventListener('click', () => {
             if (UI.state.productoSeleccionadoMaestro) {
-                this.crearCosechaParaProducto(UI.state.productoSeleccionadoMaestro);
+                UI.mostrarFormularioCrearCosechaMaestro(UI.state.productoSeleccionadoMaestro);
             } else {
                 UI.mostrarToast('Seleccione un producto primero', 'warning');
             }
+        });
+
+        // Formulario CREAR cosecha maestro
+        document.getElementById('form-crear-cosecha-maestro')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.crearCosechaEnMaestroDetalle();
+        });
+
+        document.getElementById('btn-limpiar-crear-cosecha-maestro')?.addEventListener('click', () => {
+            document.getElementById('form-crear-cosecha-maestro').reset();
+        });
+
+        document.getElementById('btn-cancelar-crear-cosecha-maestro')?.addEventListener('click', () => {
+            UI.ocultarFormularioCrearCosechaMaestro();
+        });
+
+        document.getElementById('btn-cerrar-crear-cosecha-maestro')?.addEventListener('click', () => {
+            UI.ocultarFormularioCrearCosechaMaestro();
+        });
+
+        // Formulario EDITAR cosecha maestro
+        document.getElementById('form-editar-cosecha-maestro')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.actualizarCosechaEnMaestroDetalle();
+        });
+
+        document.getElementById('btn-cancelar-editar-cosecha-maestro')?.addEventListener('click', () => {
+            UI.ocultarFormularioEditarCosechaMaestro();
+        });
+
+        document.getElementById('btn-cerrar-editar-cosecha-maestro')?.addEventListener('click', () => {
+            UI.ocultarFormularioEditarCosechaMaestro();
         });
 
         // ===== ESTADÍSTICAS =====
@@ -562,49 +670,15 @@ const APP = {
      * Ver cosechas de un producto (navega a maestro-detalle)
      */
     async verCosechasProducto(productoId) {
-        // Cambiar a la sección maestro-detalle
-        UI.mostrarSeccion('maestro-detalle');
-        
-        // Cargar productos en el maestro
-        await this.cargarMaestroDetalle();
-        
-        // Seleccionar el producto
-        setTimeout(() => {
-            UI.seleccionarProductoMaestro(productoId);
-        }, 300);
+        // Navegar a la página maestro-detalle pasando el ID como parámetro URL
+        window.location.href = `maestro-detalle.html?productoId=${encodeURIComponent(productoId)}`;
     },
 
     /**
-     * Crea una cosecha para un producto específico (desde maestro-detalle)
+     * Crea una cosecha en maestro-detalle
      */
-    async crearCosechaParaProducto(productoId) {
-        // Mostrar formulario de CREAR cosecha
-        UI.mostrarFormularioCrearCosecha();
-
-        // Pre-seleccionar el producto y deshabilitar el select
-        const selectProducto = document.getElementById('crear-cosecha-producto');
-        if (selectProducto) {
-            selectProducto.value = productoId;
-            selectProducto.disabled = true;
-        }
-
-        // Modificar el evento de guardar para usar el endpoint maestro-detalle
-        const form = document.getElementById('form-crear-cosecha');
-        const nuevoForm = form.cloneNode(true);
-        form.parentNode.replaceChild(nuevoForm, form);
-
-        nuevoForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            await this.guardarCosechaParaProducto(productoId);
-        });
-    },
-
-    /**
-     * Guarda una cosecha para un producto (usando endpoint maestro-detalle)
-     */
-    async guardarCosechaParaProducto(productoId) {
-        const datos = UI.obtenerDatosFormularioCrearCosecha();
-        datos.productoId = productoId; // Asegurar que el productoId sea correcto
+    async crearCosechaEnMaestroDetalle() {
+        const datos = UI.obtenerDatosFormularioCrearCosechaMaestro();
 
         if (!this.validarDatosCosecha(datos)) {
             return;
@@ -612,23 +686,17 @@ const APP = {
 
         try {
             UI.mostrarLoading();
-            await API.crearCosechaParaProducto(productoId, datos);
+            await API.crearCosechaParaProducto(datos.productoId, datos);
             UI.mostrarToast('Cosecha agregada al producto exitosamente', 'success');
             UI.ocultarLoading();
-            UI.ocultarFormularioCrearCosecha();
+            UI.ocultarFormularioCrearCosechaMaestro();
 
             // Recargar las cosechas del producto
-            await UI.seleccionarProductoMaestro(productoId);
-
-            // Restaurar el select de producto
-            const selectProducto = document.getElementById('crear-cosecha-producto');
-            if (selectProducto) {
-                selectProducto.disabled = false;
-            }
+            await UI.seleccionarProductoMaestro(datos.productoId);
         } catch (error) {
             UI.ocultarLoading();
             UI.mostrarToast('Error al agregar cosecha al producto', 'error');
-            console.error('[APP] Error al guardar cosecha para producto:', error);
+            console.error('[APP] Error al crear cosecha en maestro-detalle:', error);
         }
     },
 
@@ -641,24 +709,8 @@ const APP = {
             const cosecha = await API.obtenerCosechaDeProducto(productoId, cosechaId);
             UI.ocultarLoading();
 
-            // Mostrar formulario de EDITAR cosecha
-            UI.mostrarFormularioEditarCosecha(cosecha);
-
-            // Deshabilitar cambio de producto
-            const selectProducto = document.getElementById('editar-cosecha-producto');
-            if (selectProducto) {
-                selectProducto.disabled = true;
-            }
-
-            // Modificar el evento de guardar
-            const form = document.getElementById('form-editar-cosecha');
-            const nuevoForm = form.cloneNode(true);
-            form.parentNode.replaceChild(nuevoForm, form);
-
-            nuevoForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                await this.actualizarCosechaDeProducto(productoId, cosechaId);
-            });
+            // Mostrar formulario de EDITAR cosecha maestro
+            UI.mostrarFormularioEditarCosechaMaestro(cosecha);
         } catch (error) {
             UI.ocultarLoading();
             UI.mostrarToast('Error al cargar la cosecha', 'error');
@@ -667,11 +719,12 @@ const APP = {
     },
 
     /**
-     * Actualiza una cosecha de un producto
+     * Actualiza una cosecha en maestro-detalle
      */
-    async actualizarCosechaDeProducto(productoId, cosechaId) {
-        const datos = UI.obtenerDatosFormularioEditarCosecha();
-        datos.productoId = productoId;
+    async actualizarCosechaEnMaestroDetalle() {
+        const datos = UI.obtenerDatosFormularioEditarCosechaMaestro();
+        const productoId = datos.productoId;
+        const cosechaId = datos.id;
 
         if (!this.validarDatosCosecha(datos)) {
             return;
@@ -682,20 +735,14 @@ const APP = {
             await API.actualizarCosechaDeProducto(productoId, cosechaId, datos);
             UI.mostrarToast('Cosecha actualizada exitosamente', 'success');
             UI.ocultarLoading();
-            UI.ocultarFormularioEditarCosecha();
+            UI.ocultarFormularioEditarCosechaMaestro();
 
             // Recargar las cosechas del producto
             await UI.seleccionarProductoMaestro(productoId);
-
-            // Restaurar el select de producto
-            const selectProducto = document.getElementById('editar-cosecha-producto');
-            if (selectProducto) {
-                selectProducto.disabled = false;
-            }
         } catch (error) {
             UI.ocultarLoading();
             UI.mostrarToast('Error al actualizar la cosecha', 'error');
-            console.error('[APP] Error al actualizar cosecha del producto:', error);
+            console.error('[APP] Error al actualizar cosecha en maestro-detalle:', error);
         }
     },
 
@@ -711,13 +758,185 @@ const APP = {
                 await API.eliminarCosechaDeProducto(productoId, cosechaId);
                 UI.ocultarLoading();
                 UI.mostrarToast('Cosecha eliminada exitosamente', 'success');
-                
+
                 // Recargar las cosechas del producto
                 await UI.seleccionarProductoMaestro(productoId);
             } catch (error) {
                 UI.ocultarLoading();
                 UI.mostrarToast('Error al eliminar la cosecha', 'error');
                 console.error('[APP] Error al eliminar cosecha del producto:', error);
+            }
+        });
+    },
+
+    // ==================== BÚSQUEDA INDIVIDUAL ====================
+
+    /**
+     * Busca un producto individual por ID
+     */
+    async buscarProductoIndividual() {
+        const id = document.getElementById('input-buscar-producto-id').value.trim();
+
+        if (!id) {
+            UI.mostrarToast('Por favor ingrese el ID del producto', 'warning');
+            return;
+        }
+
+        try {
+            UI.mostrarLoading();
+            const producto = await API.obtenerProductoPorId(id);
+            UI.ocultarLoading();
+            UI.mostrarResultadoBusquedaProducto(producto);
+            UI.mostrarToast('Producto encontrado exitosamente', 'success');
+        } catch (error) {
+            UI.ocultarLoading();
+            UI.mostrarToast('No se encontró un producto con ese ID', 'error');
+            console.error('[APP] Error al buscar producto:', error);
+        }
+    },
+
+    /**
+     * Edita un producto desde la búsqueda individual
+     */
+    async editarProductoDesdeBusqueda() {
+        const id = UI.state.productoIdEdicion;
+
+        if (!id) {
+            UI.mostrarToast('Error: No hay un producto seleccionado', 'error');
+            return;
+        }
+
+        try {
+            UI.mostrarLoading();
+            const producto = await API.obtenerProductoPorId(id);
+            UI.ocultarLoading();
+
+            // Ocultar resultado de búsqueda
+            UI.ocultarResultadoBusquedaProducto();
+
+            // Mostrar formulario de edición
+            UI.mostrarFormularioEditarProducto(producto);
+        } catch (error) {
+            UI.ocultarLoading();
+            UI.mostrarToast('Error al cargar el producto', 'error');
+            console.error('[APP] Error al editar producto desde búsqueda:', error);
+        }
+    },
+
+    /**
+     * Elimina un producto desde la búsqueda individual
+     */
+    async eliminarProductoDesdeBusqueda() {
+        const id = UI.state.productoIdEdicion;
+
+        if (!id) {
+            UI.mostrarToast('Error: No hay un producto seleccionado', 'error');
+            return;
+        }
+
+        UI.mostrarConfirmacion(CONFIG.MENSAJES.CONFIRMAR_ELIMINAR, async (confirmado) => {
+            if (!confirmado) return;
+
+            try {
+                UI.mostrarLoading();
+                await API.eliminarProducto(id);
+                UI.ocultarLoading();
+                UI.mostrarToast(CONFIG.MENSAJES.PRODUCTO_ELIMINADO, 'success');
+
+                // Ocultar resultado de búsqueda
+                UI.ocultarResultadoBusquedaProducto();
+
+                // Actualizar lista de productos
+                await this.listarProductos();
+            } catch (error) {
+                UI.ocultarLoading();
+                UI.mostrarToast(CONFIG.MENSAJES.ERROR_ELIMINAR_PRODUCTO, 'error');
+                console.error('[APP] Error al eliminar producto desde búsqueda:', error);
+            }
+        });
+    },
+
+    /**
+     * Busca una cosecha individual por ID
+     */
+    async buscarCosechaIndividual() {
+        const id = document.getElementById('input-buscar-cosecha-id').value.trim();
+
+        if (!id) {
+            UI.mostrarToast('Por favor ingrese el ID de la cosecha', 'warning');
+            return;
+        }
+
+        try {
+            UI.mostrarLoading();
+            const cosecha = await API.obtenerCosechaPorId(id);
+            UI.ocultarLoading();
+            UI.mostrarResultadoBusquedaCosecha(cosecha);
+            UI.mostrarToast('Cosecha encontrada exitosamente', 'success');
+        } catch (error) {
+            UI.ocultarLoading();
+            UI.mostrarToast('No se encontró una cosecha con ese ID', 'error');
+            console.error('[APP] Error al buscar cosecha:', error);
+        }
+    },
+
+    /**
+     * Edita una cosecha desde la búsqueda individual
+     */
+    async editarCosechaDesdeBusqueda() {
+        const id = UI.state.cosechaIdEdicion;
+
+        if (!id) {
+            UI.mostrarToast('Error: No hay una cosecha seleccionada', 'error');
+            return;
+        }
+
+        try {
+            UI.mostrarLoading();
+            const cosecha = await API.obtenerCosechaPorId(id);
+            UI.ocultarLoading();
+
+            // Ocultar resultado de búsqueda
+            UI.ocultarResultadoBusquedaCosecha();
+
+            // Mostrar formulario de edición
+            UI.mostrarFormularioEditarCosecha(cosecha);
+        } catch (error) {
+            UI.ocultarLoading();
+            UI.mostrarToast('Error al cargar la cosecha', 'error');
+            console.error('[APP] Error al editar cosecha desde búsqueda:', error);
+        }
+    },
+
+    /**
+     * Elimina una cosecha desde la búsqueda individual
+     */
+    async eliminarCosechaDesdeBusqueda() {
+        const id = UI.state.cosechaIdEdicion;
+
+        if (!id) {
+            UI.mostrarToast('Error: No hay una cosecha seleccionada', 'error');
+            return;
+        }
+
+        UI.mostrarConfirmacion(CONFIG.MENSAJES.CONFIRMAR_ELIMINAR, async (confirmado) => {
+            if (!confirmado) return;
+
+            try {
+                UI.mostrarLoading();
+                await API.eliminarCosecha(id);
+                UI.ocultarLoading();
+                UI.mostrarToast(CONFIG.MENSAJES.COSECHA_ELIMINADA, 'success');
+
+                // Ocultar resultado de búsqueda
+                UI.ocultarResultadoBusquedaCosecha();
+
+                // Actualizar lista de cosechas
+                await this.listarCosechas();
+            } catch (error) {
+                UI.ocultarLoading();
+                UI.mostrarToast(CONFIG.MENSAJES.ERROR_ELIMINAR_COSECHA, 'error');
+                console.error('[APP] Error al eliminar cosecha desde búsqueda:', error);
             }
         });
     }

@@ -342,12 +342,6 @@ const UI = {
                     <button class="btn btn-info btn-sm" onclick="APP.verCosechasProducto('${producto.id}')">
                         Ver Cosechas
                     </button>
-                    <button class="btn btn-warning btn-sm" onclick="APP.editarProducto('${producto.id}')">
-                        Editar
-                    </button>
-                    <button class="btn btn-danger btn-sm" onclick="APP.eliminarProducto('${producto.id}')">
-                        Eliminar
-                    </button>
                 </td>
             `;
             tbody.appendChild(tr);
@@ -397,13 +391,7 @@ const UI = {
                 <td>${cosecha.numeroTrabajadores || 'N/A'}</td>
                 <td>
                     <button class="btn btn-info btn-sm" onclick="APP.verDetalleCosecha('${cosecha.id}')">
-                        Ver
-                    </button>
-                    <button class="btn btn-warning btn-sm" onclick="APP.editarCosecha('${cosecha.id}')">
-                        Editar
-                    </button>
-                    <button class="btn btn-danger btn-sm" onclick="APP.eliminarCosecha('${cosecha.id}')">
-                        Eliminar
+                        Ver Detalles
                     </button>
                 </td>
             `;
@@ -624,20 +612,38 @@ const UI = {
      */
     async actualizarEstadisticasGenerales() {
         try {
+            // Verificar si los elementos de estadísticas existen en esta página
+            const statTotalProductos = document.getElementById('stat-total-productos');
+            const statTotalCosechas = document.getElementById('stat-total-cosechas');
+            const statTotalKg = document.getElementById('stat-total-kg');
+            const statProductoTop = document.getElementById('stat-producto-top');
+
+            // Si ningún elemento existe, significa que no estamos en la página de estadísticas
+            if (!statTotalProductos && !statTotalCosechas && !statTotalKg && !statProductoTop) {
+                console.log('[UI] Elementos de estadísticas no encontrados - omitiendo actualización');
+                return;
+            }
+
             this.mostrarLoading();
 
             const productos = await API.obtenerProductos();
             const cosechas = await API.obtenerCosechas();
 
             // Total productos
-            document.getElementById('stat-total-productos').textContent = productos.length;
+            if (statTotalProductos) {
+                statTotalProductos.textContent = productos.length;
+            }
 
             // Total cosechas
-            document.getElementById('stat-total-cosechas').textContent = cosechas.length;
+            if (statTotalCosechas) {
+                statTotalCosechas.textContent = cosechas.length;
+            }
 
             // Total kg recolectados
             const totalKg = cosechas.reduce((sum, c) => sum + (c.cantidadRecolectada || 0), 0);
-            document.getElementById('stat-total-kg').textContent = API.formatearNumero(totalKg);
+            if (statTotalKg) {
+                statTotalKg.textContent = API.formatearNumero(totalKg);
+            }
 
             // Producto con más cosechas
             const cosechasPorProducto = {};
@@ -654,7 +660,9 @@ const UI = {
                     productoTop = producto ? producto.nombre : productoId;
                 }
             }
-            document.getElementById('stat-producto-top').textContent = productoTop;
+            if (statProductoTop) {
+                statProductoTop.textContent = productoTop;
+            }
 
             // Información del servidor
             const infoServidor = document.getElementById('info-servidor');
@@ -847,7 +855,75 @@ const UI = {
             });
         }
 
-        console.log('[UI] Opciones de selects cargadas para TODOS los formularios');
+        // ===== FORMULARIOS MAESTRO-DETALLE =====
+
+        // Calidades - Formulario CREAR maestro
+        const selectCalidadCrearMaestro = document.getElementById('crear-cosecha-maestro-calidad');
+        if (selectCalidadCrearMaestro) {
+            CONFIG.CALIDADES.forEach(calidad => {
+                const option = document.createElement('option');
+                option.value = calidad;
+                option.textContent = calidad;
+                selectCalidadCrearMaestro.appendChild(option);
+            });
+        }
+
+        // Calidades - Formulario EDITAR maestro
+        const selectCalidadEditarMaestro = document.getElementById('editar-cosecha-maestro-calidad');
+        if (selectCalidadEditarMaestro) {
+            CONFIG.CALIDADES.forEach(calidad => {
+                const option = document.createElement('option');
+                option.value = calidad;
+                option.textContent = calidad;
+                selectCalidadEditarMaestro.appendChild(option);
+            });
+        }
+
+        // Estados de cosecha - Formulario CREAR maestro
+        const selectEstadoCrearMaestro = document.getElementById('crear-cosecha-maestro-estado');
+        if (selectEstadoCrearMaestro) {
+            CONFIG.ESTADOS_COSECHA.forEach(estado => {
+                const option = document.createElement('option');
+                option.value = estado;
+                option.textContent = estado;
+                selectEstadoCrearMaestro.appendChild(option);
+            });
+        }
+
+        // Estados de cosecha - Formulario EDITAR maestro
+        const selectEstadoEditarMaestro = document.getElementById('editar-cosecha-maestro-estado');
+        if (selectEstadoEditarMaestro) {
+            CONFIG.ESTADOS_COSECHA.forEach(estado => {
+                const option = document.createElement('option');
+                option.value = estado;
+                option.textContent = estado;
+                selectEstadoEditarMaestro.appendChild(option);
+            });
+        }
+
+        // Condiciones climáticas - Formulario CREAR maestro
+        const selectClimaCrearMaestro = document.getElementById('crear-cosecha-maestro-clima');
+        if (selectClimaCrearMaestro) {
+            CONFIG.CONDICIONES_CLIMATICAS.forEach(clima => {
+                const option = document.createElement('option');
+                option.value = clima;
+                option.textContent = clima;
+                selectClimaCrearMaestro.appendChild(option);
+            });
+        }
+
+        // Condiciones climáticas - Formulario EDITAR maestro
+        const selectClimaEditarMaestro = document.getElementById('editar-cosecha-maestro-clima');
+        if (selectClimaEditarMaestro) {
+            CONFIG.CONDICIONES_CLIMATICAS.forEach(clima => {
+                const option = document.createElement('option');
+                option.value = clima;
+                option.textContent = clima;
+                selectClimaEditarMaestro.appendChild(option);
+            });
+        }
+
+        console.log('[UI] Opciones de selects cargadas para TODOS los formularios (incluyendo maestro-detalle)');
     },
 
     /**
@@ -964,7 +1040,7 @@ const UI = {
      */
     mostrarToast(mensaje, tipo = 'info') {
         const container = document.getElementById('toast-container');
-        
+
         if (!container) {
             console.error('[UI] Contenedor de toast no encontrado');
             return;
@@ -987,6 +1063,248 @@ const UI = {
         }, CONFIG.DELAYS.TOAST_DURATION);
 
         console.log(`[UI] Toast mostrado: ${tipo} - ${mensaje}`);
+    },
+
+    // ==================== BÚSQUEDA INDIVIDUAL ====================
+
+    /**
+     * Muestra el resultado de búsqueda individual de producto
+     */
+    mostrarResultadoBusquedaProducto(producto) {
+        const container = document.getElementById('resultado-busqueda-producto');
+
+        if (!container) {
+            console.error('[UI] Contenedor de resultado de búsqueda no encontrado');
+            return;
+        }
+
+        // Guardar ID en estado
+        this.state.productoIdEdicion = producto.id;
+
+        // Llenar campos con datos
+        document.getElementById('resultado-producto-id').value = producto.id || '';
+        document.getElementById('resultado-producto-nombre').value = producto.nombre || '';
+        document.getElementById('resultado-producto-tipo').value = producto.tipoCultivo || '';
+        document.getElementById('resultado-producto-hectareas').value = producto.hectareasCultivadas ? `${API.formatearNumero(producto.hectareasCultivadas, 2)} ha` : '';
+        document.getElementById('resultado-producto-cantidad').value = producto.cantidadProducida ? `${API.formatearNumero(producto.cantidadProducida)} kg` : '';
+        document.getElementById('resultado-producto-precio').value = producto.precioVenta ? API.formatearMoneda(producto.precioVenta) : '';
+        document.getElementById('resultado-producto-costo').value = producto.costoProduccion ? API.formatearMoneda(producto.costoProduccion) : '';
+        document.getElementById('resultado-producto-temporada').value = producto.temporada || 'N/A';
+        document.getElementById('resultado-producto-suelo').value = producto.tipoSuelo || 'N/A';
+        document.getElementById('resultado-producto-finca').value = producto.codigoFinca || 'N/A';
+
+        container.classList.remove('hidden');
+
+        // Scroll al resultado
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log(`[UI] Resultado de búsqueda de producto mostrado: ID ${producto.id}`);
+    },
+
+    /**
+     * Oculta el resultado de búsqueda individual de producto
+     */
+    ocultarResultadoBusquedaProducto() {
+        const container = document.getElementById('resultado-busqueda-producto');
+
+        if (container) {
+            container.classList.add('hidden');
+            this.state.productoIdEdicion = null;
+        }
+
+        // Limpiar input de búsqueda
+        const inputBusqueda = document.getElementById('input-buscar-producto-id');
+        if (inputBusqueda) {
+            inputBusqueda.value = '';
+        }
+
+        console.log('[UI] Resultado de búsqueda de producto ocultado');
+    },
+
+    /**
+     * Muestra el resultado de búsqueda individual de cosecha
+     */
+    mostrarResultadoBusquedaCosecha(cosecha) {
+        const container = document.getElementById('resultado-busqueda-cosecha');
+
+        if (!container) {
+            console.error('[UI] Contenedor de resultado de búsqueda no encontrado');
+            return;
+        }
+
+        // Guardar ID en estado
+        this.state.cosechaIdEdicion = cosecha.id;
+
+        // Llenar campos con datos
+        document.getElementById('resultado-cosecha-id').value = cosecha.id || '';
+        document.getElementById('resultado-cosecha-producto').value = cosecha.productoId || '';
+        document.getElementById('resultado-cosecha-fecha').value = cosecha.fechaCosecha ? API.formatearFechaDesdeAPI(cosecha.fechaCosecha) : '';
+        document.getElementById('resultado-cosecha-cantidad').value = cosecha.cantidadRecolectada ? `${API.formatearNumero(cosecha.cantidadRecolectada)} kg` : '';
+        document.getElementById('resultado-cosecha-calidad').value = cosecha.calidadProducto || '';
+        document.getElementById('resultado-cosecha-estado').value = cosecha.estadoCosecha || '';
+        document.getElementById('resultado-cosecha-trabajadores').value = cosecha.numeroTrabajadores || 'N/A';
+        document.getElementById('resultado-cosecha-costo').value = cosecha.costoManoObra ? API.formatearMoneda(cosecha.costoManoObra) : 'N/A';
+        document.getElementById('resultado-cosecha-clima').value = cosecha.condicionesClimaticas || 'N/A';
+        document.getElementById('resultado-cosecha-observaciones').value = cosecha.observaciones || 'N/A';
+
+        container.classList.remove('hidden');
+
+        // Scroll al resultado
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log(`[UI] Resultado de búsqueda de cosecha mostrado: ID ${cosecha.id}`);
+    },
+
+    /**
+     * Oculta el resultado de búsqueda individual de cosecha
+     */
+    ocultarResultadoBusquedaCosecha() {
+        const container = document.getElementById('resultado-busqueda-cosecha');
+
+        if (container) {
+            container.classList.add('hidden');
+            this.state.cosechaIdEdicion = null;
+        }
+
+        // Limpiar input de búsqueda
+        const inputBusqueda = document.getElementById('input-buscar-cosecha-id');
+        if (inputBusqueda) {
+            inputBusqueda.value = '';
+        }
+
+        console.log('[UI] Resultado de búsqueda de cosecha ocultado');
+    },
+
+    // ==================== FORMULARIOS MAESTRO-DETALLE ====================
+
+    /**
+     * Muestra el formulario de CREAR cosecha en maestro-detalle
+     */
+    mostrarFormularioCrearCosechaMaestro(productoId) {
+        const container = document.getElementById('form-crear-cosecha-maestro-container');
+        const form = document.getElementById('form-crear-cosecha-maestro');
+
+        if (!container || !form) {
+            console.error('[UI] Formulario crear cosecha maestro no encontrado');
+            return;
+        }
+
+        // Limpiar formulario
+        form.reset();
+
+        // Establecer producto ID
+        document.getElementById('crear-cosecha-maestro-producto').value = productoId;
+
+        container.classList.remove('hidden');
+
+        // Scroll al formulario
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log('[UI] Formulario crear cosecha maestro mostrado');
+    },
+
+    /**
+     * Oculta el formulario de CREAR cosecha en maestro-detalle
+     */
+    ocultarFormularioCrearCosechaMaestro() {
+        const container = document.getElementById('form-crear-cosecha-maestro-container');
+        const form = document.getElementById('form-crear-cosecha-maestro');
+
+        if (container && form) {
+            container.classList.add('hidden');
+            form.reset();
+        }
+
+        console.log('[UI] Formulario crear cosecha maestro ocultado');
+    },
+
+    /**
+     * Muestra el formulario de EDITAR cosecha en maestro-detalle
+     */
+    mostrarFormularioEditarCosechaMaestro(cosecha) {
+        const container = document.getElementById('form-editar-cosecha-maestro-container');
+        const form = document.getElementById('form-editar-cosecha-maestro');
+
+        if (!container || !form) {
+            console.error('[UI] Formulario editar cosecha maestro no encontrado');
+            return;
+        }
+
+        // Llenar formulario con datos
+        document.getElementById('editar-cosecha-maestro-id').value = cosecha.id || '';
+        document.getElementById('editar-cosecha-maestro-producto').value = cosecha.productoId || '';
+
+        // Formatear fecha para input datetime-local
+        if (cosecha.fechaCosecha) {
+            const fecha = new Date(cosecha.fechaCosecha);
+            const fechaLocal = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+            document.getElementById('editar-cosecha-maestro-fecha').value = fechaLocal.toISOString().slice(0, 16);
+        }
+
+        document.getElementById('editar-cosecha-maestro-cantidad').value = cosecha.cantidadRecolectada || '';
+        document.getElementById('editar-cosecha-maestro-calidad').value = cosecha.calidadProducto || '';
+        document.getElementById('editar-cosecha-maestro-estado').value = cosecha.estadoCosecha || '';
+        document.getElementById('editar-cosecha-maestro-trabajadores').value = cosecha.numeroTrabajadores || '';
+        document.getElementById('editar-cosecha-maestro-costo').value = cosecha.costoManoObra || '';
+        document.getElementById('editar-cosecha-maestro-clima').value = cosecha.condicionesClimaticas || '';
+        document.getElementById('editar-cosecha-maestro-observaciones').value = cosecha.observaciones || '';
+
+        container.classList.remove('hidden');
+
+        // Scroll al formulario
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        console.log(`[UI] Formulario editar cosecha maestro mostrado para ID: ${cosecha.id}`);
+    },
+
+    /**
+     * Oculta el formulario de EDITAR cosecha en maestro-detalle
+     */
+    ocultarFormularioEditarCosechaMaestro() {
+        const container = document.getElementById('form-editar-cosecha-maestro-container');
+        const form = document.getElementById('form-editar-cosecha-maestro');
+
+        if (container && form) {
+            container.classList.add('hidden');
+            form.reset();
+        }
+
+        console.log('[UI] Formulario editar cosecha maestro ocultado');
+    },
+
+    /**
+     * Obtiene los datos del formulario de CREAR cosecha maestro
+     */
+    obtenerDatosFormularioCrearCosechaMaestro() {
+        return {
+            productoId: document.getElementById('crear-cosecha-maestro-producto').value,
+            fechaCosecha: document.getElementById('crear-cosecha-maestro-fecha').value,
+            cantidadRecolectada: parseInt(document.getElementById('crear-cosecha-maestro-cantidad').value),
+            calidadProducto: document.getElementById('crear-cosecha-maestro-calidad').value,
+            estadoCosecha: document.getElementById('crear-cosecha-maestro-estado').value || 'Pendiente',
+            numeroTrabajadores: parseInt(document.getElementById('crear-cosecha-maestro-trabajadores').value) || null,
+            costoManoObra: parseFloat(document.getElementById('crear-cosecha-maestro-costo').value) || null,
+            condicionesClimaticas: document.getElementById('crear-cosecha-maestro-clima').value,
+            observaciones: document.getElementById('crear-cosecha-maestro-observaciones').value
+        };
+    },
+
+    /**
+     * Obtiene los datos del formulario de EDITAR cosecha maestro
+     */
+    obtenerDatosFormularioEditarCosechaMaestro() {
+        return {
+            id: document.getElementById('editar-cosecha-maestro-id').value,
+            productoId: document.getElementById('editar-cosecha-maestro-producto').value,
+            fechaCosecha: document.getElementById('editar-cosecha-maestro-fecha').value,
+            cantidadRecolectada: parseInt(document.getElementById('editar-cosecha-maestro-cantidad').value),
+            calidadProducto: document.getElementById('editar-cosecha-maestro-calidad').value,
+            estadoCosecha: document.getElementById('editar-cosecha-maestro-estado').value || 'Pendiente',
+            numeroTrabajadores: parseInt(document.getElementById('editar-cosecha-maestro-trabajadores').value) || null,
+            costoManoObra: parseFloat(document.getElementById('editar-cosecha-maestro-costo').value) || null,
+            condicionesClimaticas: document.getElementById('editar-cosecha-maestro-clima').value,
+            observaciones: document.getElementById('editar-cosecha-maestro-observaciones').value
+        };
     }
 };
 

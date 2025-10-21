@@ -34,6 +34,24 @@
 }
 
 /* ===== LOGO ===== */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.logo-image {
+    height: 60px;
+    width: auto;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    animation: fadeInLeft 0.6s var(--ease-smooth);
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
 .logo h1 {
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);

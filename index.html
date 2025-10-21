@@ -4,803 +4,270 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Sistema de Gestión Agropecuaria - Universidad de Ibagué">
-    <meta name="author" content="Universidad de Ibagué">
-    <title>Sistema Agropecuario - Cliente Web</title>
-    
+    <meta name="author" content="Juan Camilo Perea Possos">
+    <title>Bienvenido - Sistema Agropecuario</title>
+
     <!-- CSS -->
     <link rel="stylesheet" href="css/main.css">
+
+    <style>
+        /* Estilos específicos para la página de inicio */
+        .welcome-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            padding: 2rem;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 3rem;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 2rem;
+            background: var(--color-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(44, 123, 229, 0.3);
+        }
+
+        .welcome-logo svg {
+            width: 70px;
+            height: 70px;
+            stroke: white;
+            stroke-width: 2;
+        }
+
+        .welcome-card h1 {
+            color: var(--color-primary);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .welcome-card .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-card .description {
+            color: var(--color-text);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .welcome-card .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .info-item {
+            padding: 1.5rem;
+            background: var(--color-background);
+            border-radius: 10px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .info-item h3 {
+            color: var(--color-primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .info-item p {
+            color: var(--color-text);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .btn-access {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: var(--color-primary);
+            color: white !important;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(44, 123, 229, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-access:hover {
+            background: #1565C0;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(44, 123, 229, 0.4);
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .features-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+        }
+
+        .features-list li:last-child {
+            border-bottom: none;
+        }
+
+        .features-list li::before {
+            content: "✓";
+            color: var(--color-success);
+            font-weight: bold;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-info {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--color-border);
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .tech-badges {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+        }
+
+        .tech-badge {
+            padding: 0.5rem 1rem;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+    </style>
 </head>
 <body>
-    <!-- ========== HEADER ========== -->
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">
-                    <h1>Sistema de Gestión Agropecuaria</h1>
-                    <p class="subtitle">Universidad de Ibagué - Tolima, Colombia</p>
+    <div class="welcome-container">
+        <div class="welcome-card">
+            <!-- Logo -->
+            <div class="welcome-logo">
+                <img src="assets/images/logo.png" alt="Logo Sistema Agropecuario" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+
+            <!-- Título -->
+            <h1>Sistema de Gestión Agropecuaria</h1>
+            <p class="subtitle">Universidad de Ibagué - Tolima, Colombia</p>
+
+            <!-- Descripción -->
+            <div class="description">
+                <p>
+                    Sistema web profesional para la gestión integral de productos agrícolas y sus cosechas.
+                    Desarrollado como parte del curso de <strong>Desarrollo de Aplicaciones Empresariales</strong>,
+                    este sistema implementa una arquitectura distribuida cliente-servidor con servicios REST.
+                </p>
+            </div>
+
+            <!-- Información del Proyecto -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <h3>Versión</h3>
+                    <p>2.0.0</p>
                 </div>
-                <div class="version">
-                    <span class="version-badge">Versión 2.0.0</span>
+                <div class="info-item">
+                    <h3>Curso</h3>
+                    <p>Aplicaciones Empresariales</p>
+                </div>
+                <div class="info-item">
+                    <h3>Año</h3>
+                    <p>2025</p>
+                </div>
+                <div class="info-item">
+                    <h3>Estudiante</h3>
+                    <p>Juan Camilo Perea Possos</p>
                 </div>
             </div>
-        </div>
-    </header>
 
-    <!-- ========== NAVIGATION ========== -->
-    <nav class="navbar">
-        <div class="container">
-            <ul class="nav-tabs">
-                <li><button class="nav-tab active" data-section="productos">Productos</button></li>
-                <li><button class="nav-tab" data-section="cosechas">Cosechas</button></li>
-                <li><button class="nav-tab" data-section="maestro-detalle">Maestro-Detalle</button></li>
-                <li><button class="nav-tab" data-section="estadisticas">Estadísticas</button></li>
-                <li><button class="nav-tab" data-section="acerca-de">Acerca de</button></li>
+            <!-- Características Principales -->
+            <h3 style="color: var(--color-primary); margin-top: 2rem; margin-bottom: 1rem;">Funcionalidades Principales</h3>
+            <ul class="features-list">
+                <li>Gestión completa de productos agrícolas (CRUD)</li>
+                <li>Registro y control de cosechas asociadas a productos</li>
+                <li>Relación maestro-detalle entre productos y cosechas</li>
+                <li>Búsquedas individuales y filtros avanzados</li>
+                <li>Estadísticas y reportes del sistema</li>
+                <li>Interoperabilidad entre múltiples clientes</li>
             </ul>
-        </div>
-    </nav>
 
-    <!-- ========== MAIN CONTENT ========== -->
-    <main class="main-content">
-        <div class="container">
-
-            <!-- ========== SECCIÓN: PRODUCTOS (MAESTRO) ========== -->
-            <section id="section-productos" class="section active">
-                <div class="section-header">
-                    <h2>Gestión de Productos Agrícolas</h2>
-                    <button class="btn btn-primary" id="btn-crear-producto">
-                        Crear Producto
-                    </button>
-                </div>
-
-                <!-- Filtros de búsqueda -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Búsqueda y Filtros</h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="filter-group">
-                            <button class="btn btn-secondary" id="btn-listar-productos">
-                                Listar Todos
-                            </button>
-                            <select id="select-tipo-producto" class="form-control">
-                                <option value="">Buscar por tipo de cultivo...</option>
-                            </select>
-                            <button class="btn btn-info" id="btn-buscar-tipo">
-                                Buscar
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Formulario CREAR Producto -->
-                <div id="form-crear-producto-container" class="card hidden">
-                    <div class="card-header">
-                        <h3>Crear Nuevo Producto</h3>
-                        <button class="btn-close" id="btn-cerrar-crear-producto">&times;</button>
-                    </div>
-                    <div class="card-body">
-                        <form id="form-crear-producto">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-producto-nombre">Nombre del Producto <span class="required">*</span></label>
-                                    <input type="text" id="crear-producto-nombre" class="form-control" required
-                                           placeholder="Ej: Café Arábica Premium">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-producto-tipo">Tipo de Cultivo <span class="required">*</span></label>
-                                    <select id="crear-producto-tipo" class="form-control" required>
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-producto-hectareas">Hectáreas Cultivadas <span class="required">*</span></label>
-                                    <input type="number" id="crear-producto-hectareas" class="form-control"
-                                           min="0.1" step="0.1" required placeholder="Ej: 5.5">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-producto-cantidad">Cantidad Producida (kg) <span class="required">*</span></label>
-                                    <input type="number" id="crear-producto-cantidad" class="form-control"
-                                           min="1" step="1" required placeholder="Ej: 9500">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-producto-precio">Precio de Venta ($) <span class="required">*</span></label>
-                                    <input type="number" id="crear-producto-precio" class="form-control"
-                                           min="100" step="100" required placeholder="Ej: 8500">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-producto-costo">Costo de Producción ($) <span class="required">*</span></label>
-                                    <input type="number" id="crear-producto-costo" class="form-control"
-                                           min="100" step="100" required placeholder="Ej: 2800000">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-producto-temporada">Temporada</label>
-                                    <select id="crear-producto-temporada" class="form-control">
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-producto-suelo">Tipo de Suelo</label>
-                                    <select id="crear-producto-suelo" class="form-control">
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="crear-producto-finca">Código de Finca</label>
-                                <input type="text" id="crear-producto-finca" class="form-control"
-                                       placeholder="Ej: F001">
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-success">
-                                    Crear Producto
-                                </button>
-                                <button type="button" class="btn btn-secondary" id="btn-limpiar-crear-producto">
-                                    Limpiar
-                                </button>
-                                <button type="button" class="btn btn-danger" id="btn-cancelar-crear-producto">
-                                    Cancelar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Formulario EDITAR Producto -->
-                <div id="form-editar-producto-container" class="card hidden">
-                    <div class="card-header">
-                        <h3>Editar Producto</h3>
-                        <button class="btn-close" id="btn-cerrar-editar-producto">&times;</button>
-                    </div>
-                    <div class="card-body">
-                        <form id="form-editar-producto">
-                            <input type="hidden" id="editar-producto-id">
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-producto-nombre">Nombre del Producto <span class="required">*</span></label>
-                                    <input type="text" id="editar-producto-nombre" class="form-control" required
-                                           placeholder="Ej: Café Arábica Premium">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-producto-tipo">Tipo de Cultivo <span class="required">*</span></label>
-                                    <select id="editar-producto-tipo" class="form-control" required>
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-producto-hectareas">Hectáreas Cultivadas <span class="required">*</span></label>
-                                    <input type="number" id="editar-producto-hectareas" class="form-control"
-                                           min="0.1" step="0.1" required placeholder="Ej: 5.5">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-producto-cantidad">Cantidad Producida (kg) <span class="required">*</span></label>
-                                    <input type="number" id="editar-producto-cantidad" class="form-control"
-                                           min="1" step="1" required placeholder="Ej: 9500">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-producto-precio">Precio de Venta ($) <span class="required">*</span></label>
-                                    <input type="number" id="editar-producto-precio" class="form-control"
-                                           min="100" step="100" required placeholder="Ej: 8500">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-producto-costo">Costo de Producción ($) <span class="required">*</span></label>
-                                    <input type="number" id="editar-producto-costo" class="form-control"
-                                           min="100" step="100" required placeholder="Ej: 2800000">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-producto-temporada">Temporada</label>
-                                    <select id="editar-producto-temporada" class="form-control">
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-producto-suelo">Tipo de Suelo</label>
-                                    <select id="editar-producto-suelo" class="form-control">
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="editar-producto-finca">Código de Finca</label>
-                                <input type="text" id="editar-producto-finca" class="form-control"
-                                       placeholder="Ej: F001">
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-success">
-                                    Actualizar Producto
-                                </button>
-                                <button type="button" class="btn btn-danger" id="btn-cancelar-editar-producto">
-                                    Cancelar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Tabla de Productos -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Lista de Productos</h3>
-                        <span id="productos-contador" class="badge">0 productos</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table id="tabla-productos" class="table">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Nombre</th>
-                                        <th>Tipo</th>
-                                        <th>Hectáreas</th>
-                                        <th>Cantidad (kg)</th>
-                                        <th>Precio ($)</th>
-                                        <th>Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-productos-body">
-                                    <tr>
-                                        <td colspan="7" class="text-center">
-                                            Cargando productos...
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========== SECCIÓN: COSECHAS (DETALLE) ========== -->
-            <section id="section-cosechas" class="section">
-                <div class="section-header">
-                    <h2>Gestión de Cosechas</h2>
-                    <button class="btn btn-primary" id="btn-crear-cosecha">
-                        Crear Cosecha
-                    </button>
-                </div>
-
-                <!-- Filtros -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Búsqueda y Filtros</h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="filter-group">
-                            <button class="btn btn-secondary" id="btn-listar-cosechas">
-                                Listar Todas
-                            </button>
-                            <select id="select-calidad-cosecha" class="form-control">
-                                <option value="">Buscar por calidad...</option>
-                            </select>
-                            <button class="btn btn-info" id="btn-buscar-calidad">
-                                Buscar
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Formulario CREAR Cosecha -->
-                <div id="form-crear-cosecha-container" class="card hidden">
-                    <div class="card-header">
-                        <h3>Crear Nueva Cosecha</h3>
-                        <button class="btn-close" id="btn-cerrar-crear-cosecha">&times;</button>
-                    </div>
-                    <div class="card-body">
-                        <form id="form-crear-cosecha">
-                            <div class="form-group">
-                                <label for="crear-cosecha-producto">Producto <span class="required">*</span></label>
-                                <select id="crear-cosecha-producto" class="form-control" required>
-                                    <option value="">Seleccionar producto...</option>
-                                </select>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-cosecha-fecha">Fecha de Cosecha <span class="required">*</span></label>
-                                    <input type="datetime-local" id="crear-cosecha-fecha" class="form-control" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-cosecha-cantidad">Cantidad Recolectada (kg) <span class="required">*</span></label>
-                                    <input type="number" id="crear-cosecha-cantidad" class="form-control"
-                                           min="1" step="1" required placeholder="Ej: 2500">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-cosecha-calidad">Calidad del Producto <span class="required">*</span></label>
-                                    <select id="crear-cosecha-calidad" class="form-control" required>
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-cosecha-estado">Estado</label>
-                                    <select id="crear-cosecha-estado" class="form-control">
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="crear-cosecha-trabajadores">Número de Trabajadores</label>
-                                    <input type="number" id="crear-cosecha-trabajadores" class="form-control"
-                                           min="1" step="1" placeholder="Ej: 8">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="crear-cosecha-costo">Costo Mano de Obra ($)</label>
-                                    <input type="number" id="crear-cosecha-costo" class="form-control"
-                                           min="0" step="1000" placeholder="Ej: 960000">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="crear-cosecha-clima">Condiciones Climáticas</label>
-                                <select id="crear-cosecha-clima" class="form-control">
-                                    <option value="">Seleccionar...</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="crear-cosecha-observaciones">Observaciones</label>
-                                <textarea id="crear-cosecha-observaciones" class="form-control" rows="3"
-                                          placeholder="Ingrese observaciones adicionales..."></textarea>
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-success">
-                                    Crear Cosecha
-                                </button>
-                                <button type="button" class="btn btn-secondary" id="btn-limpiar-crear-cosecha">
-                                    Limpiar
-                                </button>
-                                <button type="button" class="btn btn-danger" id="btn-cancelar-crear-cosecha">
-                                    Cancelar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Formulario EDITAR Cosecha -->
-                <div id="form-editar-cosecha-container" class="card hidden">
-                    <div class="card-header">
-                        <h3>Editar Cosecha</h3>
-                        <button class="btn-close" id="btn-cerrar-editar-cosecha">&times;</button>
-                    </div>
-                    <div class="card-body">
-                        <form id="form-editar-cosecha">
-                            <input type="hidden" id="editar-cosecha-id">
-
-                            <div class="form-group">
-                                <label for="editar-cosecha-producto">Producto <span class="required">*</span></label>
-                                <select id="editar-cosecha-producto" class="form-control" required>
-                                    <option value="">Seleccionar producto...</option>
-                                </select>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-cosecha-fecha">Fecha de Cosecha <span class="required">*</span></label>
-                                    <input type="datetime-local" id="editar-cosecha-fecha" class="form-control" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-cosecha-cantidad">Cantidad Recolectada (kg) <span class="required">*</span></label>
-                                    <input type="number" id="editar-cosecha-cantidad" class="form-control"
-                                           min="1" step="1" required placeholder="Ej: 2500">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-cosecha-calidad">Calidad del Producto <span class="required">*</span></label>
-                                    <select id="editar-cosecha-calidad" class="form-control" required>
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-cosecha-estado">Estado</label>
-                                    <select id="editar-cosecha-estado" class="form-control">
-                                        <option value="">Seleccionar...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="editar-cosecha-trabajadores">Número de Trabajadores</label>
-                                    <input type="number" id="editar-cosecha-trabajadores" class="form-control"
-                                           min="1" step="1" placeholder="Ej: 8">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="editar-cosecha-costo">Costo Mano de Obra ($)</label>
-                                    <input type="number" id="editar-cosecha-costo" class="form-control"
-                                           min="0" step="1000" placeholder="Ej: 960000">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="editar-cosecha-clima">Condiciones Climáticas</label>
-                                <select id="editar-cosecha-clima" class="form-control">
-                                    <option value="">Seleccionar...</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="editar-cosecha-observaciones">Observaciones</label>
-                                <textarea id="editar-cosecha-observaciones" class="form-control" rows="3"
-                                          placeholder="Ingrese observaciones adicionales..."></textarea>
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-success">
-                                    Actualizar Cosecha
-                                </button>
-                                <button type="button" class="btn btn-danger" id="btn-cancelar-editar-cosecha">
-                                    Cancelar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Tabla de Cosechas -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Lista de Cosechas</h3>
-                        <span id="cosechas-contador" class="badge">0 cosechas</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table id="tabla-cosechas" class="table">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Fecha</th>
-                                        <th>Producto</th>
-                                        <th>Cantidad (kg)</th>
-                                        <th>Calidad</th>
-                                        <th>Trabajadores</th>
-                                        <th>Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-cosechas-body">
-                                    <tr>
-                                        <td colspan="7" class="text-center">
-                                            Cargando cosechas...
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========== SECCIÓN: MAESTRO-DETALLE ========== -->
-            <section id="section-maestro-detalle" class="section">
-                <div class="section-header">
-                    <h2>Relación Maestro-Detalle</h2>
-                    <p class="section-description">Visualice los productos y sus cosechas asociadas</p>
-                </div>
-
-                <div class="maestro-detalle-container">
-                    <!-- Panel Izquierdo: Lista de Productos (MAESTRO) -->
-                    <div class="panel-maestro">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>Productos (Maestro)</h3>
-                            </div>
-                            <div class="card-body">
-                                <div id="lista-productos-maestro" class="productos-list">
-                                    <p class="text-center">Cargando productos...</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Panel Derecho: Detalle del Producto y sus Cosechas -->
-                    <div class="panel-detalle">
-                        <div id="detalle-vacio" class="card">
-                            <div class="card-body text-center empty-state">
-                                <div class="empty-icon">
-                                    <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                        <line x1="9" y1="9" x2="15" y2="9"></line>
-                                        <line x1="9" y1="15" x2="15" y2="15"></line>
-                                    </svg>
-                                </div>
-                                <h3>Selecciona un producto</h3>
-                                <p>Haz clic en un producto de la lista para ver sus cosechas</p>
-                            </div>
-                        </div>
-
-                        <div id="detalle-producto" class="hidden">
-                            <!-- Info del Producto -->
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3>Información del Producto</h3>
-                                </div>
-                                <div class="card-body">
-                                    <div id="info-producto-detalle" class="producto-info">
-                                        <!-- Se llena dinámicamente -->
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Estadísticas del Producto -->
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3>Estadísticas de Cosechas</h3>
-                                </div>
-                                <div class="card-body">
-                                    <div id="estadisticas-producto" class="stats-grid">
-                                        <!-- Se llena dinámicamente -->
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Cosechas del Producto -->
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3>Cosechas del Producto</h3>
-                                    <button class="btn btn-primary btn-sm" id="btn-agregar-cosecha-producto">
-                                        Agregar Cosecha
-                                    </button>
-                                </div>
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table class="table">
-                                            <thead>
-                                                <tr>
-                                                    <th>ID</th>
-                                                    <th>Fecha</th>
-                                                    <th>Cantidad</th>
-                                                    <th>Calidad</th>
-                                                    <th>Estado</th>
-                                                    <th>Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tabla-cosechas-producto">
-                                                <tr>
-                                                    <td colspan="6" class="text-center">
-                                                        No hay cosechas registradas
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========== SECCIÓN: ESTADÍSTICAS ========== -->
-            <section id="section-estadisticas" class="section">
-                <div class="section-header">
-                    <h2>Estadísticas del Sistema</h2>
-                    <button class="btn btn-primary" id="btn-actualizar-estadisticas">
-                        Actualizar
-                    </button>
-                </div>
-
-                <div class="stats-cards">
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="stat-total-productos">0</h3>
-                            <p>Total Productos</p>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                                <path d="M2 17l10 5 10-5"></path>
-                                <path d="M2 12l10 5 10-5"></path>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="stat-total-cosechas">0</h3>
-                            <p>Total Cosechas</p>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <line x1="12" y1="20" x2="12" y2="10"></line>
-                                <line x1="18" y1="20" x2="18" y2="4"></line>
-                                <line x1="6" y1="20" x2="6" y2="16"></line>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="stat-total-kg">0</h3>
-                            <p>Total Recolectado (kg)</p>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="stat-producto-top">-</h3>
-                            <p>Producto con más Cosechas</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Información del Servidor</h3>
-                    </div>
-                    <div class="card-body">
-                        <div id="info-servidor" class="server-info">
-                            <!-- Se llena dinámicamente -->
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========== SECCIÓN: ACERCA DE ========== -->
-            <section id="section-acerca-de" class="section">
-                <div class="card">
-                    <div class="card-header">
-                        <h2>Acerca del Sistema</h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="about-content">
-                            <h3>Sistema de Gestión Agropecuaria</h3>
-                            <p class="version-info">Versión 2.0.0</p>
-                            
-                            <div class="about-section">
-                                <h4>Universidad</h4>
-                                <p><strong>Universidad de Ibagué</strong></p>
-                                <p>Facultad de Ingeniería</p>
-                                <p>Curso: Desarrollo de Aplicaciones Empresariales</p>
-                                <p>Año: 2025</p>
-                            </div>
-
-                            <div class="about-section">
-                                <h4>Equipo de Desarrollo</h4>
-                                <ul class="team-list">
-                                    <li>Juan Camilo Perea Possos</li>
-                                </ul>
-                            </div>
-
-                            <div class="about-section">
-                                <h4>Tecnologías Utilizadas</h4>
-                                <div class="tech-stack">
-                                    <span class="tech-badge">HTML5</span>
-                                    <span class="tech-badge">CSS3</span>
-                                    <span class="tech-badge">JavaScript ES6+</span>
-                                    <span class="tech-badge">REST API</span>
-                                    <span class="tech-badge">Java Spring Boot</span>
-                                </div>
-                            </div>
-
-                            <div class="about-section">
-                                <h4>Arquitectura del Sistema</h4>
-                                <p>Sistema distribuido con arquitectura cliente-servidor:</p>
-                                <ul>
-                                    <li><strong>Servidor:</strong> API REST en Java Spring Boot (Puerto 8081)</li>
-                                    <li><strong>Cliente 1:</strong> Aplicación Windows Forms en C#</li>
-                                    <li><strong>Cliente 2:</strong> Aplicación Web HTML/JS/CSS</li>
-                                </ul>
-                            </div>
-
-                            <div class="about-section">
-                                <h4>Funcionalidades Principales</h4>
-                                <ul>
-                                    <li>Gestión completa de productos agrícolas (CRUD)</li>
-                                    <li>Gestión de cosechas asociadas a productos</li>
-                                    <li>Relación maestro-detalle entre productos y cosechas</li>
-                                    <li>Búsquedas y filtros avanzados</li>
-                                    <li>Estadísticas del sistema</li>
-                                    <li>Interoperabilidad entre múltiples clientes</li>
-                                </ul>
-                            </div>
-
-                            <div class="about-section">
-                                <h4>Contacto</h4>
-                                <p>Para más información, contactar a:</p>
-                                <p><strong>Profesor:</strong> Carlos Lugo</p>
-                                <p><strong>Email:</strong> carlos.lugo@unibague.edu.co</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- ========== FOOTER ========== -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2025 Universidad de Ibagué. Todos los derechos reservados.</p>
-            <p>Desarrollo de Aplicaciones Empresariales - Proyecto Académico</p>
-        </div>
-    </footer>
-
-    <!-- ========== MODAL: Confirmación ========== -->
-    <div id="modal-confirmacion" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Confirmar Acción</h3>
-                <button class="btn-close" id="modal-close">&times;</button>
+            <!-- Tecnologías -->
+            <h3 style="color: var(--color-primary); margin-top: 2rem; margin-bottom: 1rem;">Tecnologías Utilizadas</h3>
+            <div class="tech-badges">
+                <span class="tech-badge">HTML5</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">JavaScript ES6+</span>
+                <span class="tech-badge">REST API</span>
+                <span class="tech-badge">Java Spring Boot</span>
             </div>
-            <div class="modal-body">
-                <p id="modal-mensaje">¿Está seguro que desea realizar esta acción?</p>
+
+            <!-- Botón de Acceso -->
+            <div style="margin-top: 2rem;">
+                <a href="pages/productos.html" class="btn-access">Ingresar al Sistema</a>
             </div>
-            <div class="modal-footer">
-                <button class="btn btn-danger" id="modal-confirmar">Confirmar</button>
-                <button class="btn btn-secondary" id="modal-cancelar">Cancelar</button>
+
+            <p style="margin-top: 1.5rem; color: var(--color-text-secondary); font-size: 0.9rem;">
+                Sistema modular con navegación entre secciones
+            </p>
+
+            <!-- Footer -->
+            <div class="footer-info">
+                <p><strong>Profesor:</strong> Carlos Lugo</p>
+                <p><strong>Email:</strong> carlos.lugo@unibague.edu.co</p>
+                <p style="margin-top: 1rem;">
+                    &copy; 2025 Universidad de Ibagué. Todos los derechos reservados.
+                </p>
+                <p style="margin-top: 0.5rem; font-size: 0.85rem;">
+                    Proyecto Académico - Desarrollo de Aplicaciones Empresariales
+                </p>
             </div>
         </div>
     </div>
-
-    <!-- ========== MODAL: Loading ========== -->
-    <div id="modal-loading" class="modal">
-        <div class="modal-content loading-content">
-            <div class="spinner"></div>
-            <p>Cargando...</p>
-        </div>
-    </div>
-
-    <!-- ========== TOAST: Notificaciones ========== -->
-    <div id="toast-container"></div>
-
-    <!-- JavaScript -->
-    <script src="js/config.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/app.js"></script>
 </body>
 </html>

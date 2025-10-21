@@ -74,8 +74,16 @@
 }
 
 @media (max-width: 576px) {
+    .logo-image {
+        height: 40px;
+    }
+
     .logo h1 {
         font-size: var(--font-size-2xl);
+    }
+
+    .logo .subtitle {
+        font-size: var(--font-size-xs);
     }
 
     .nav-tab {
